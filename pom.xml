@@ -33,9 +33,22 @@
             <groupId>com.plasticene.boot</groupId>
             <artifactId>plasticene-boot-starter-banner</artifactId>
         </dependency>
+
         <dependency>
             <groupId>com.plasticene.boot</groupId>
             <artifactId>plasticene-boot-starter-web</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.plasticene.boot</groupId>
+            <artifactId>plasticene-boot-starter-mybatis</artifactId>
+        </dependency>
+
+        <!-- MySQL连接驱动 -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>8.0.33</version>
         </dependency>
 
         <dependency>
