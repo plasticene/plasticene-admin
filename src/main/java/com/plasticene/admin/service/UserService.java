@@ -1,8 +1,65 @@
 package com.plasticene.admin.service;
 
+import com.plasticene.admin.entity.User;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.plasticene.admin.model.param.UserParam;
+import com.plasticene.admin.model.query.UserQuery;
+import com.plasticene.admin.model.vo.UserVO;
+import com.plasticene.boot.common.pojo.PageResult;
+import java.util.List;
+
 /**
+ * <p>
+ * 用户
+ * </p>
+ *
  * @author ZFJ
- * @date 2025/11/7
+ * @since 2025-12-10
  */
-public interface UserService {
+public interface UserService extends IService<User> {
+
+    /**
+     * 创建用户
+     * @param param 用户参数
+     * @return id
+     */
+    Long create(UserParam param);
+
+    /**
+     * 更新用户
+     * @param param 用户参数
+     */
+    void update(UserParam param);
+
+    /**
+     * 批量删除用户
+     * @param idList 用户id集合参数
+     */
+    void delete(List<Long> idList);
+
+    /**
+     * 分页查询用户
+     * @param query 查询参数
+     * @return pageResult
+     */
+    PageResult<UserVO> page(UserQuery query);
+
+    /**
+     * 查询用户
+     * @param id 用户id
+     * @return UserVO
+     */
+    UserVO detail(Long id);
+
+
+    /**
+     * 根据用户名查询用户
+     * @param username 用户名
+     * @return User
+     */
+    User getUserByUsername(String username);
+
+
+
 }
+

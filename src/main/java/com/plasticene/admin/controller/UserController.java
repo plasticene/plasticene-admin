@@ -1,13 +1,67 @@
 package com.plasticene.admin.controller;
 
+import com.plasticene.admin.service.UserService;
+import com.plasticene.admin.model.param.UserParam;
+import com.plasticene.admin.model.query.UserQuery;
+import com.plasticene.admin.model.vo.UserVO;
+import com.plasticene.boot.common.pojo.PageResult;
+import com.plasticene.boot.common.pojo.ResponseVO;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.web.bind.annotation.RequestMapping;
+import jakarta.annotation.Resource;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
 
 /**
+ * <p>
+ * 用户
+ * </p>
+ *
  * @author ZFJ
- * @date 2025/11/7
+ * @since 2025-12-10
  */
-@Tag(name = "用户管理")
+@RestController
 @RequestMapping("/user")
+@Tag(name = "用户")
 public class UserController {
+
+    @Resource
+    private UserService userService;
+
+    @PostMapping
+    @Operation(summary = "创建用户")
+    public ResponseVO<Long> create(@RequestBody @Validated UserParam param) {
+        Long id = userService.create(param);
+        return ResponseVO.success(id);
+    }
+
+    @PutMapping
+    @Operation(summary = "修改用户")
+    public ResponseVO<Void> update(@RequestBody @Validated UserParam param) {
+        userService.update(param);
+        return ResponseVO.success();
+    }
+
+    @DeleteMapping
+    @Operation(summary = "批量删除用户")
+    public ResponseVO<Void> delete(@RequestBody List<Long> idList) {
+        userService.delete(idList);
+        return ResponseVO.success();
+    }
+
+    @GetMapping("/page")
+    @Operation(summary = "分页查询用户")
+    public ResponseVO<PageResult<UserVO>> page(@Validated UserQuery query) {
+        PageResult<UserVO> pageResult = userService.page(query);
+        return ResponseVO.success(pageResult);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "获取用户详情")
+    public ResponseVO<UserVO> detail(@PathVariable("id") Long id) {
+        UserVO vo = userService.detail(id);
+        return ResponseVO.success(vo);
+    }
 }

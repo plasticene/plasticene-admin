@@ -44,6 +44,11 @@
             <artifactId>plasticene-boot-starter-mybatis</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.plasticene.boot</groupId>
+            <artifactId>plasticene-boot-starter-redis</artifactId>
+        </dependency>
+
         <!-- MySQL连接驱动 -->
         <dependency>
             <groupId>mysql</groupId>

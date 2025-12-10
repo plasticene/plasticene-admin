@@ -1,72 +1,78 @@
 package com.plasticene.admin.entity;
 
+import lombok.EqualsAndHashCode;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.plasticene.boot.mybatis.core.metadata.BaseDO;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 
 /**
- * 用户实体类
+ * <p>
+ * 用户
+ * </p>
+ *
  * @author ZFJ
- * @date 2025/11/4
+ * @since 2025-12-10
  */
+@EqualsAndHashCode(callSuper = true)
 @Data
 @TableName("user")
-public class User {
+public class User extends BaseDO {
 
     /**
      * 主键
      */
-    @TableId(type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+
     /**
      * 公司id
      */
+    @TableField("org_id")
     private Long orgId;
+
     /**
      * 用户名
      */
-    private String userName;
+    @TableField("username")
+    private String username;
+
     /**
      * 密码
      */
+    @TableField("password")
     private String password;
+
     /**
      * 昵称
      */
+    @TableField("nickname")
     private String nickname;
+
     /**
      * 手机号
      */
+    @TableField("mobile")
     private String mobile;
+
     /**
      * 邮箱
      */
+    @TableField("email")
     private String email;
+
     /**
      * 性别 0：男  1：女
      */
+    @TableField("gender")
     private Byte gender;
+
     /**
      * 状态  0：正常  -1：停用
      */
+    @TableField("status")
     private Byte status;
-    /**
-     * 创建人
-     */
-    private Long creator;
-    /**
-     * 更新人
-     */
-    private Long updater;
-    /**
-     * 创建时间
-     */
-    private LocalDateTime createTime;
-    /**
-     * 更新时间
-     */
-    private LocalDateTime updateTime;
 }
