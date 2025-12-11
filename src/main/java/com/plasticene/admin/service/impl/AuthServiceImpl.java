@@ -1,16 +1,22 @@
 package com.plasticene.admin.service.impl;
 
+import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSON;
 import com.plasticene.admin.constant.AuthConstant;
 import com.plasticene.admin.entity.User;
 import com.plasticene.admin.model.vo.LoginVO;
+import com.plasticene.admin.properties.AuthProperties;
 import com.plasticene.admin.service.AuthService;
 import com.plasticene.admin.service.UserService;
 import com.plasticene.boot.common.exception.BizException;
+import com.plasticene.boot.common.user.LoginUser;
+import com.plasticene.boot.common.user.LoginUserHolder;
+import com.plasticene.boot.common.utils.PtcBeanUtils;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -25,6 +31,8 @@ public class AuthServiceImpl implements AuthService {
     private UserService userService;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+    @Resource
+    private AuthProperties authProperties;
 
 
     @Override
@@ -36,14 +44,20 @@ public class AuthServiceImpl implements AuthService {
         if (!Objects.equals(password, user.getPassword())) {
             throw new BizException("密码错误");
         }
-        LoginVO loginVO = new LoginVO();
-        loginVO.setId(user.getId());
-        loginVO.setUsername(user.getUsername());
         String token = UUID.randomUUID().toString().replace("-", "");
-        loginVO.setToken(token);
-        stringRedisTemplate.opsForValue().set(AuthConstant.TOKEN_KEY + token, JSON.toJSONString(loginVO),
-                2, TimeUnit.HOURS);
-        return loginVO;
+        LoginUser loginUser = PtcBeanUtils.copy(user, LoginUser.class);
+        loginUser.setToken(token);
+        loginUser.setExpireTime(LocalDateTime.now().plusMinutes(authProperties.getTokenExpireTime()));
+        stringRedisTemplate.opsForValue().set(AuthConstant.LOGIN_TOKEN + token, JSON.toJSONString(loginUser),
+                authProperties.getTokenExpireTime(), TimeUnit.HOURS);
+        return PtcBeanUtils.copy(loginUser, LoginVO.class);
+    }
+
+    @Override
+    public void logout() {
+        LoginUser loginUser = LoginUserHolder.get();
+        String token = loginUser.getToken();
+        stringRedisTemplate.delete(AuthConstant.LOGIN_TOKEN + token);
     }
 
 }

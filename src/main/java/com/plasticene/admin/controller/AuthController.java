@@ -1,8 +1,12 @@
 package com.plasticene.admin.controller;
 
 import com.plasticene.admin.model.param.LoginParam;
+import com.plasticene.admin.model.vo.LoginVO;
+import com.plasticene.admin.service.AuthService;
+import com.plasticene.boot.common.pojo.ResponseVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,10 +20,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
+    @Resource
+    private AuthService authService;
 
     @Operation(summary = "用户登录")
     @RequestMapping("/login")
-    public void login(@RequestBody @Validated LoginParam param) {
+    public ResponseVO<LoginVO> login(@RequestBody @Validated LoginParam param) {
+        LoginVO vo = authService.login(param.getUsername(), param.getPassword());
+        return ResponseVO.success(vo);
+    }
 
+    @Operation(summary = "用户登出")
+    @RequestMapping("/logout")
+    public ResponseVO<Void> logout() {
+        authService.logout();
+        return ResponseVO.success();
     }
 }

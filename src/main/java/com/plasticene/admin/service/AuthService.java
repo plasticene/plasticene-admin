@@ -17,6 +17,11 @@ public interface AuthService {
      */
     LoginVO login(String username, String password);
 
+    /**
+     * 登出
+     */
+    void logout();
+
 
     
 }

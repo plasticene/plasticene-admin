@@ -6,5 +6,5 @@ package com.plasticene.admin.constant;
  */
 public interface AuthConstant {
     // token key前缀
-    String TOKEN_KEY = "login:token:";
+    String LOGIN_TOKEN = "login:token:";
 }
