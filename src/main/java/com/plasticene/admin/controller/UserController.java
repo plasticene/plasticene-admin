@@ -64,4 +64,9 @@ public class UserController {
         UserVO vo = userService.detail(id);
         return ResponseVO.success(vo);
     }
+
+    public ResponseVO<UserVO> getUserInfo() {
+        return null;
+
+    }
 }

@@ -1,0 +1,75 @@
+
+package com.plasticene.admin.service.impl;
+
+import com.plasticene.admin.entity.Role;
+import com.plasticene.admin.dao.RoleDAO;
+import com.plasticene.admin.service.RoleService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.plasticene.admin.model.param.RoleParam;
+import com.plasticene.admin.model.query.RoleQuery;
+import com.plasticene.admin.model.vo.RoleVO;
+import cn.hutool.core.collection.CollUtil;
+import com.plasticene.boot.common.utils.PtcBeanUtils;
+import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
+import jakarta.annotation.Resource;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
+import com.plasticene.boot.common.pojo.PageResult;
+import java.util.List;
+
+/**
+ * <p>
+ * 角色
+ * </p>
+ *
+ * @author ZFJ
+ * @since 2025-12-11
+ */
+@Service
+public class RoleServiceImpl extends ServiceImpl<RoleDAO, Role> implements RoleService {
+    @Resource
+    private RoleDAO roleDAO;
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public Long create(RoleParam param) {
+        Role role = PtcBeanUtils.copy(param, Role.class);
+        roleDAO.insert(role);
+        return role.getId();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void update(RoleParam param) {
+        Role role = PtcBeanUtils.copy(param, Role.class);
+        roleDAO.updateById(role);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void delete(List<Long> idList) {
+        if (CollUtil.isEmpty(idList)) {
+            return;
+        }
+        roleDAO.deleteByIds(idList);
+    }
+
+    @Override
+    public PageResult<RoleVO> page(RoleQuery query) {
+        PtcLambdaQueryWrapper<Role> queryWrapper = new PtcLambdaQueryWrapper<>();
+        PageResult<Role> result = roleDAO.selectPage(query, queryWrapper);
+        List<RoleVO> voList = PtcBeanUtils.copyList(result.getList(), RoleVO.class);
+        return new PageResult<>(voList, result.getTotal(), result.getPages());
+    }
+
+    @Override
+    public RoleVO detail(Long id) {
+        Role role = roleDAO.selectById(id);
+        return PtcBeanUtils.copy(role, RoleVO.class);
+    }
+
+
+
+
+}
+

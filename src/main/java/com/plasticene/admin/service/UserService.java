@@ -59,6 +59,12 @@ public interface UserService extends IService<User> {
      */
     User getUserByUsername(String username);
 
+    /**
+     * 获取登录用户信息
+     * @return UserVO
+     */
+    UserVO getUserInfo();
+
 
 
 }

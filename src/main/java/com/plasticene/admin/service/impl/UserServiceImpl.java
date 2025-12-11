@@ -1,17 +1,23 @@
 
 package com.plasticene.admin.service.impl;
 
+import com.plasticene.admin.dao.UserRoleDAO;
 import com.plasticene.admin.entity.User;
 import com.plasticene.admin.dao.UserDAO;
+import com.plasticene.admin.model.vo.RoleVO;
+import com.plasticene.admin.service.UserRoleService;
 import com.plasticene.admin.service.UserService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.plasticene.admin.model.param.UserParam;
 import com.plasticene.admin.model.query.UserQuery;
 import com.plasticene.admin.model.vo.UserVO;
 import cn.hutool.core.collection.CollUtil;
+import com.plasticene.boot.common.user.LoginUser;
+import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.plasticene.boot.common.pojo.PageResult;
@@ -29,6 +35,10 @@ import java.util.List;
 public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserService {
     @Resource
     private UserDAO userDAO;
+    @Resource
+    private UserRoleService userRoleService;
+    @Autowired
+    private UserRoleDAO userRoleDAO;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -75,7 +85,16 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         return userDAO.selectOne(queryWrapper);
     }
 
-
+    @Override
+    public UserVO getUserInfo() {
+        LoginUser loginUser = LoginUserHolder.get();
+        Long userId = loginUser.getId();
+        User user = userDAO.selectById(userId);
+        UserVO vo = PtcBeanUtils.copy(user, UserVO.class);
+        List<RoleVO> roles = userRoleDAO.listRoleByUserId(userId);
+        vo.setRoles(roles);
+        return vo;
+    }
 
 
 }

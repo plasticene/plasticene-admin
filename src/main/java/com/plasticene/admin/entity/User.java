@@ -68,11 +68,29 @@ public class User extends BaseDO {
      * 性别 0：男  1：女
      */
     @TableField("gender")
-    private Byte gender;
+    private Integer gender;
 
     /**
      * 状态  0：正常  -1：停用
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
+
+    /**
+     * 部门id
+     */
+    @TableField("dept_id")
+    private Long deptId;
+
+    /**
+     * 团队id
+     */
+    @TableField("team_id")
+    private Long teamId;
+
+    /**
+     * 是否是管理员 0：否  1：是
+     */
+    @TableField("is_admin")
+    private Integer isAdmin;
 }

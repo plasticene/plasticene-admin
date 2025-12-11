@@ -3,6 +3,7 @@ package com.plasticene.admin.model.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
 * <p>
@@ -30,7 +31,11 @@ public class UserVO {
     @Schema(description = "邮箱")
     private String email;
     @Schema(description = "性别 0：男  1：女")
-    private Byte gender;
+    private Integer gender;
     @Schema(description = "状态  0：正常  -1：停用")
-    private Byte status;
+    private Integer status;
+    @Schema(description = "角色信息")
+    private List<RoleVO> roles;
+    @Schema(description = "菜单信息")
+    private List<MenuVO> menus;
 }

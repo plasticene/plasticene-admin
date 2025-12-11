@@ -33,7 +33,7 @@ public class UserQuery extends PageQuery {
     @Schema(description = "邮箱")
     private String email;
     @Schema(description = "性别 0：男  1：女")
-    private Byte gender;
+    private Integer gender;
     @Schema(description = "状态  0：正常  -1：停用")
-    private Byte status;
+    private Integer status;
 }
