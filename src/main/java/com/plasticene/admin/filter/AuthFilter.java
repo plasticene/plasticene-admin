@@ -8,9 +8,9 @@ import com.plasticene.boot.common.enums.ResponseCodeEnum;
 import com.plasticene.boot.common.pojo.ResponseVO;
 import com.plasticene.boot.common.user.LoginUser;
 import com.plasticene.boot.common.user.LoginUserHolder;
+import com.plasticene.boot.web.core.filter.BaseFilter;
 import jakarta.annotation.Resource;
 import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,12 +18,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.util.AntPathMatcher;
-import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
@@ -33,7 +32,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Component
 @Slf4j
-public class AuthFilter extends OncePerRequestFilter {
+public class AuthFilter extends BaseFilter {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
     @Resource
@@ -41,45 +40,46 @@ public class AuthFilter extends OncePerRequestFilter {
 
     private static final String TOKEN_KEY = "token";
 
+    @Override
+    protected List<String> getExcludePathList () {
+        return authProperties.getSkipUrls();
+    }
 
 
     @Override
     protected void doFilterInternal(@NotNull HttpServletRequest request,
                                     @NotNull HttpServletResponse response,
                                     @NotNull FilterChain filterChain) {
-
         try {
-            // 跳过登录认证校验
-            boolean ignore = ignoreAuthentication(request);
-            if (ignore) {
-                filterChain.doFilter(request, response);
-                return;
-            }
-            // 获取token
+            // 1.跳过登录认证校验 由父类baseFilter处理
+            // 2.获取token
             String token = getRequestToken(request);
             if (StrUtil.isBlank(token)) {
                 unauthorized(response);
                 return;
             }
-            // 获取登录用户信息
+            // 3.获取登录用户信息
             String userInfo = stringRedisTemplate.opsForValue().get(AuthConstant.LOGIN_TOKEN + token);
             if (StrUtil.isBlank(userInfo)) {
                 unauthorized(response);
                 return;
             }
-            // 设置登录用户信息上下文
+            // 4.设置登录用户信息上下文
             LoginUser loginUser = JSON.parseObject(userInfo, LoginUser.class);
             LoginUserHolder.set(loginUser);
-            // 续期
+            // 5.续期
             if (authProperties.isRenew()) {
                 LocalDateTime expireTime = loginUser.getExpireTime();
-                int minutes = authProperties.getRenewRate().multiply(BigDecimal.valueOf(authProperties.getTokenExpireTime())).intValue();
+                Integer tokenExpireTime = authProperties.getTokenExpireTime();
+                int minutes = authProperties.getRenewRate().multiply(BigDecimal.valueOf(tokenExpireTime)).intValue();
                 LocalDateTime now = LocalDateTime.now();
                 LocalDateTime nextTime = now.plusMinutes(minutes);
                 if (expireTime.isBefore(nextTime)) {
-                    loginUser.setExpireTime(now.plusMinutes(authProperties.getTokenExpireTime()));
-                    stringRedisTemplate.opsForValue().set(AuthConstant.LOGIN_TOKEN + token, JSON.toJSONString(loginUser),
-                            authProperties.getTokenExpireTime(), TimeUnit.HOURS);
+                    loginUser.setExpireTime(now.plusMinutes(tokenExpireTime));
+                    stringRedisTemplate.opsForValue().set(AuthConstant.LOGIN_TOKEN + token,
+                            JSON.toJSONString(loginUser),
+                            tokenExpireTime,
+                            TimeUnit.HOURS);
                 }
             }
             filterChain.doFilter(request, response);
@@ -88,17 +88,6 @@ public class AuthFilter extends OncePerRequestFilter {
         } finally {
             LoginUserHolder.remove();
         }
-    }
-
-    private boolean ignoreAuthentication(HttpServletRequest request) {
-        String currentUrl = request.getMethod() + request.getServletPath();
-        AntPathMatcher matcher = new AntPathMatcher();
-        for (String pattern : authProperties.getSkipUrls()) {
-            if (matcher.match(pattern, currentUrl)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private String getRequestToken(HttpServletRequest request) {

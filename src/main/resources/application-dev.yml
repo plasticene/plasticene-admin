@@ -13,4 +13,4 @@ spring:
 
 auth:
   token-expire-time: 60
-  skip-urls: /api/auth/login
+  skip-urls: /auth/login

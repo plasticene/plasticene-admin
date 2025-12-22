@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,14 +25,14 @@ public class AuthController {
     private AuthService authService;
 
     @Operation(summary = "用户登录")
-    @RequestMapping("/login")
+    @PostMapping("/login")
     public ResponseVO<LoginVO> login(@RequestBody @Validated LoginParam param) {
         LoginVO vo = authService.login(param.getUsername(), param.getPassword());
         return ResponseVO.success(vo);
     }
 
     @Operation(summary = "用户登出")
-    @RequestMapping("/logout")
+    @PostMapping("/logout")
     public ResponseVO<Void> logout() {
         authService.logout();
         return ResponseVO.success();
