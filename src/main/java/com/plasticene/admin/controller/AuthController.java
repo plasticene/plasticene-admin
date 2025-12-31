@@ -8,10 +8,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author ZFJ
@@ -36,5 +36,11 @@ public class AuthController {
     public ResponseVO<Void> logout() {
         authService.logout();
         return ResponseVO.success();
+    }
+
+    @Operation(summary = "获取权限码")
+    @GetMapping("/codes")
+    public ResponseVO<List<String>> getAccessCode() {
+        return ResponseVO.success(new ArrayList<>());
     }
 }
