@@ -10,12 +10,14 @@ import com.plasticene.admin.model.query.MenuQuery;
 import com.plasticene.admin.model.vo.MenuVO;
 import cn.hutool.core.collection.CollUtil;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
+import com.plasticene.boot.common.utils.TreeUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.plasticene.boot.common.pojo.PageResult;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * <p>
@@ -68,7 +70,15 @@ public class MenuServiceImpl extends ServiceImpl<MenuDAO, Menu> implements MenuS
         return PtcBeanUtils.copy(menu, MenuVO.class);
     }
 
-
+    @Override
+    public List<MenuVO> listMenu() {
+        List<Menu> menus = menuDAO.selectList();
+        List<MenuVO> voList = PtcBeanUtils.copyList(menus, MenuVO.class);
+        return TreeUtils.listToTree(voList,
+                m -> m.getParentId() == 0L,
+                (parent, child) -> Objects.equals(parent.getId(), child.getParentId()),
+                MenuVO::setChildren);
+    }
 
 
 }

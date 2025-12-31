@@ -23,4 +23,13 @@
         id, org_id, role_id, menu_id
     </sql>
 
+    <select id="listMenuByRoleIds" resultType="com.plasticene.admin.model.vo.MenuVO">
+        select m.* from role_menu rm
+        left join menu m on rm.menu_id = m.id
+        where m.enable = 1 and rm.role_id in
+        <foreach item="item" collection="roleIds" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+    </select>
+
 </mapper>

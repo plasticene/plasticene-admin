@@ -65,6 +65,12 @@ public class Menu extends BaseDO {
     private String component;
 
     /**
+     * 组件名称
+     */
+    @TableField("component_name")
+    private String componentName;
+
+    /**
      * 序号
      */
     @TableField("seq")

@@ -51,6 +51,8 @@ public interface MenuService extends IService<Menu> {
      */
     MenuVO detail(Long id);
 
+    List<MenuVO> listMenu();
+
 
 
 }

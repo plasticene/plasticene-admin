@@ -2,7 +2,8 @@ package com.plasticene.admin.model.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import java.time.LocalDateTime;
+
+import java.util.List;
 
 /**
 * <p>
@@ -29,10 +30,14 @@ public class MenuVO {
     private String icon;
     @Schema(description = "菜单组件")
     private String component;
+    @Schema(description = "菜单组件名称")
+    private String componentName;
     @Schema(description = "序号")
     private Integer seq;
     @Schema(description = "是否启用 0：否  1：是")
     private Integer enable;
     @Schema(description = "权限标识")
     private String permission;
+    @Schema(description = "子菜单")
+    private List<MenuVO> children;
 }
