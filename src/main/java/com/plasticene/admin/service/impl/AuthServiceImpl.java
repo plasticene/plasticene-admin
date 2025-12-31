@@ -1,6 +1,5 @@
 package com.plasticene.admin.service.impl;
 
-import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSON;
 import com.plasticene.admin.constant.AuthConstant;
 import com.plasticene.admin.entity.User;
@@ -46,7 +45,7 @@ public class AuthServiceImpl implements AuthService {
         }
         String token = UUID.randomUUID().toString().replace("-", "");
         LoginUser loginUser = PtcBeanUtils.copy(user, LoginUser.class);
-        loginUser.setToken(token);
+        loginUser.setAccessToken(token);
         loginUser.setExpireTime(LocalDateTime.now().plusMinutes(authProperties.getTokenExpireTime()));
         stringRedisTemplate.opsForValue().set(AuthConstant.LOGIN_TOKEN + token, JSON.toJSONString(loginUser),
                 authProperties.getTokenExpireTime(), TimeUnit.HOURS);
@@ -56,8 +55,8 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void logout() {
         LoginUser loginUser = LoginUserHolder.get();
-        String token = loginUser.getToken();
-        stringRedisTemplate.delete(AuthConstant.LOGIN_TOKEN + token);
+        String accessToken = loginUser.getAccessToken();
+        stringRedisTemplate.delete(AuthConstant.LOGIN_TOKEN + accessToken);
     }
 
 }

@@ -15,5 +15,5 @@ public class LoginVO {
     @Schema(description = "用户名")
     private String username;
     @Schema(description = "登录token")
-    private String token;
+    private String accessToken;
 }

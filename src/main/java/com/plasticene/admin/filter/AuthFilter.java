@@ -38,7 +38,7 @@ public class AuthFilter extends BaseFilter {
     @Resource
     private AuthProperties authProperties;
 
-    private static final String TOKEN_KEY = "token";
+    private static final String TOKEN_KEY = "accessToken";
 
     @Override
     protected List<String> getExcludePathList () {
@@ -116,6 +116,7 @@ public class AuthFilter extends BaseFilter {
 
     void unauthorized(HttpServletResponse response) throws IOException {
         response.setContentType("application/json;charset=UTF-8");
+        response.setStatus(ResponseCodeEnum.UNAUTHORIZED.getCode());
         response.getWriter().write(JSON.toJSONString(ResponseVO.failure(ResponseCodeEnum.UNAUTHORIZED.getCode(),
                 ResponseCodeEnum.UNAUTHORIZED.getMsg())));
     }
