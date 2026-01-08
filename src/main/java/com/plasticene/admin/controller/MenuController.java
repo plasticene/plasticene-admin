@@ -72,4 +72,11 @@ public class MenuController {
         List<MenuVO> voList = menuService.listMenu();
         return ResponseVO.success(voList);
     }
+
+    @Operation(summary = "获取菜单列表")
+    @GetMapping("/list")
+    public ResponseVO<List<MenuVO>> listMenus() {
+        List<MenuVO> voList = menuService.listMenu();
+        return ResponseVO.success(voList);
+    }
 }
