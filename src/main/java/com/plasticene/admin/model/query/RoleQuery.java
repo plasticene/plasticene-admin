@@ -18,12 +18,9 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = true)
 @Schema(description = "角色")
 public class RoleQuery extends PageQuery {
-    @Schema(description = "主键")
-    private Long id;
-    @Schema(description = "公司id")
-    private Long orgId;
     @Schema(description = "角色名称")
     private String name;
-    @Schema(description = "备注")
-    private String remark;
+    @Schema(description = "状态 0:关闭  1：启用")
+    private Integer status;
+    ;
 }

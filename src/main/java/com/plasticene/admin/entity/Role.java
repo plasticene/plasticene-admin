@@ -45,4 +45,10 @@ public class Role extends BaseDO {
      */
     @TableField("remark")
     private String remark;
+
+    /**
+     * 状态 0：关闭  1：启用
+     */
+    @TableField("status")
+    private Integer status;
 }

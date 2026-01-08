@@ -17,10 +17,10 @@ import java.time.LocalDateTime;
 public class RoleParam {
     @Schema(description = "主键")
     private Long id;
-    @Schema(description = "公司id")
-    private Long orgId;
     @Schema(description = "角色名称")
     private String name;
     @Schema(description = "备注")
     private String remark;
+    @Schema(description = "状态 0:关闭  1：启用")
+    private Integer status;
 }

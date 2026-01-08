@@ -23,4 +23,10 @@ public class RoleVO {
     private String name;
     @Schema(description = "备注")
     private String remark;
+    @Schema(description = "状态 0:关闭  1：启用")
+    private Integer status;
+    @Schema(description = "创建时间")
+    private LocalDateTime createTime;
+    @Schema(description = "更新时间")
+    private LocalDateTime updateTime;
 }

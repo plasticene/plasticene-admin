@@ -9,6 +9,7 @@ import com.plasticene.admin.model.param.RoleParam;
 import com.plasticene.admin.model.query.RoleQuery;
 import com.plasticene.admin.model.vo.RoleVO;
 import cn.hutool.core.collection.CollUtil;
+import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
 import jakarta.annotation.Resource;
@@ -34,6 +35,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleDAO, Role> implements RoleS
     @Override
     public Long create(RoleParam param) {
         Role role = PtcBeanUtils.copy(param, Role.class);
+        role.setOrgId(LoginUserHolder.get().getOrgId());
         roleDAO.insert(role);
         return role.getId();
     }
@@ -57,6 +59,9 @@ public class RoleServiceImpl extends ServiceImpl<RoleDAO, Role> implements RoleS
     @Override
     public PageResult<RoleVO> page(RoleQuery query) {
         PtcLambdaQueryWrapper<Role> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.likeIfPresent(Role::getName, query.getName());
+        queryWrapper.eqIfPresent(Role::getStatus, query.getStatus());
+        queryWrapper.orderByDesc(Role::getId);
         PageResult<Role> result = roleDAO.selectPage(query, queryWrapper);
         List<RoleVO> voList = PtcBeanUtils.copyList(result.getList(), RoleVO.class);
         return new PageResult<>(voList, result.getTotal(), result.getPages());
