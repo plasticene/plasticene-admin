@@ -239,6 +239,6 @@
         </root>
     </springProfile>
 
-<!--    <logger name="com.plasticene.boot.example.web.dao" level="DEBUG" />-->
+    <logger name="com.plasticene.admin.dao" level="DEBUG" />
 
 </configuration>
