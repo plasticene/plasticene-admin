@@ -65,8 +65,10 @@ public class UserController {
         return ResponseVO.success(vo);
     }
 
+    @Operation(summary = "获取用户信息")
+    @GetMapping("/info")
     public ResponseVO<UserVO> getUserInfo() {
-        return null;
-
+        UserVO vo = userService.getUserInfo();
+        return ResponseVO.success(vo);
     }
 }
