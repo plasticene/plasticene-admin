@@ -3,6 +3,7 @@ package com.plasticene.admin.model.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
 * <p>
@@ -29,4 +30,6 @@ public class RoleVO {
     private LocalDateTime createTime;
     @Schema(description = "更新时间")
     private LocalDateTime updateTime;
+    @Schema(description = "菜单id")
+    private List<Long> menuIds;
 }

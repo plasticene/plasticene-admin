@@ -7,6 +7,7 @@ import com.plasticene.admin.model.query.RoleMenuQuery;
 import com.plasticene.admin.model.vo.RoleMenuVO;
 import com.plasticene.boot.common.pojo.PageResult;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -23,7 +24,7 @@ public interface RoleMenuService extends IService<RoleMenu> {
      * @param param 角色菜单参数
      * @return id
      */
-    Long create(RoleMenuParam param);
+    void create(RoleMenuParam param);
 
     /**
      * 更新角色菜单
@@ -50,6 +51,22 @@ public interface RoleMenuService extends IService<RoleMenu> {
      * @return RoleMenuVO
      */
     RoleMenuVO detail(Long id);
+
+
+    /**
+     * 根据角色id查询菜单id
+     * @param roleId 角色id
+     * @return 菜单id集合
+     */
+    List<Long> listMenuIdByRoleId(Long roleId);
+
+
+    /**
+     * 获取角色菜单map
+     * @param roleIds 角色id集合
+     * @return 角色菜单map
+     */
+    Map<Long, List<Long>> getRoleMenuMap(List<Long> roleIds);
 
 
 

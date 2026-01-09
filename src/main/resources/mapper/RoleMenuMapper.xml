@@ -32,4 +32,8 @@
         </foreach>
     </select>
 
+    <select id="listMenuIdsByRoleId" resultType="java.lang.Long">
+        select menu_id from role_menu where role_id=#{roleId}
+    </select>
+
 </mapper>

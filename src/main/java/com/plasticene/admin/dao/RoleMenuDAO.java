@@ -15,6 +15,18 @@ import java.util.List;
  */
 public interface RoleMenuDAO extends BaseMapperX<RoleMenu> {
 
+    /**
+     * 根据角色id查询菜单
+     * @param roleIds 角色id
+     * @return 菜单
+     */
     List<MenuVO> listMenuByRoleIds(List<Long> roleIds);
+
+    /**
+     * 根据角色id查询菜单id
+     * @param roleId 角色id
+     * @return 菜单id
+     */
+    List<Long> listMenuIdsByRoleId(Long roleId);
 
 }

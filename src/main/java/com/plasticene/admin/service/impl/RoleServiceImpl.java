@@ -3,6 +3,7 @@ package com.plasticene.admin.service.impl;
 
 import com.plasticene.admin.entity.Role;
 import com.plasticene.admin.dao.RoleDAO;
+import com.plasticene.admin.service.RoleMenuService;
 import com.plasticene.admin.service.RoleService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.plasticene.admin.model.param.RoleParam;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.plasticene.boot.common.pojo.PageResult;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -30,6 +32,8 @@ import java.util.List;
 public class RoleServiceImpl extends ServiceImpl<RoleDAO, Role> implements RoleService {
     @Resource
     private RoleDAO roleDAO;
+    @Resource
+    private RoleMenuService roleMenuService;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -64,6 +68,11 @@ public class RoleServiceImpl extends ServiceImpl<RoleDAO, Role> implements RoleS
         queryWrapper.orderByDesc(Role::getId);
         PageResult<Role> result = roleDAO.selectPage(query, queryWrapper);
         List<RoleVO> voList = PtcBeanUtils.copyList(result.getList(), RoleVO.class);
+        List<Long> roleIds = voList.stream().map(RoleVO::getId).toList();
+        Map<Long, List<Long>> roleMenuMap = roleMenuService.getRoleMenuMap(roleIds);
+        voList.forEach(vo -> {
+            vo.setMenuIds(roleMenuMap.get(vo.getId()));
+        });
         return new PageResult<>(voList, result.getTotal(), result.getPages());
     }
 

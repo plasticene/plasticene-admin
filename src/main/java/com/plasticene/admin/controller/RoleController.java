@@ -1,5 +1,7 @@
 package com.plasticene.admin.controller;
 
+import com.plasticene.admin.model.param.RoleMenuParam;
+import com.plasticene.admin.service.RoleMenuService;
 import com.plasticene.admin.service.RoleService;
 import com.plasticene.admin.model.param.RoleParam;
 import com.plasticene.admin.model.query.RoleQuery;
@@ -29,6 +31,8 @@ public class RoleController {
 
     @Resource
     private RoleService roleService;
+    @Resource
+    private RoleMenuService roleMenuService;
 
     @PostMapping
     @Operation(summary = "创建角色")
@@ -37,31 +41,40 @@ public class RoleController {
         return ResponseVO.success(id);
     }
 
-    @PutMapping
     @Operation(summary = "修改角色")
+    @PutMapping
     public ResponseVO<Void> update(@RequestBody @Validated RoleParam param) {
         roleService.update(param);
         return ResponseVO.success();
     }
 
-    @DeleteMapping
     @Operation(summary = "批量删除角色")
+    @DeleteMapping
     public ResponseVO<Void> delete(@RequestBody List<Long> idList) {
         roleService.delete(idList);
         return ResponseVO.success();
     }
 
-    @GetMapping("/page")
     @Operation(summary = "分页查询角色")
+    @GetMapping("/page")
     public ResponseVO<PageResult<RoleVO>> page(@Validated RoleQuery query) {
         PageResult<RoleVO> pageResult = roleService.page(query);
         return ResponseVO.success(pageResult);
     }
 
-    @GetMapping("/{id}")
     @Operation(summary = "获取角色详情")
+    @GetMapping("/{id}")
     public ResponseVO<RoleVO> detail(@PathVariable("id") Long id) {
         RoleVO vo = roleService.detail(id);
         return ResponseVO.success(vo);
     }
+
+    @Operation(summary = "授权菜单权限")
+    @PostMapping("/menu/auth")
+    public ResponseVO<Void> authorizeMenu(@RequestBody @Validated RoleMenuParam param) {
+        roleMenuService.create(param);
+        return ResponseVO.success();
+    }
+
+
 }

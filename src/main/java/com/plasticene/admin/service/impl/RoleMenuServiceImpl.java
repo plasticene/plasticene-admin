@@ -9,13 +9,18 @@ import com.plasticene.admin.model.param.RoleMenuParam;
 import com.plasticene.admin.model.query.RoleMenuQuery;
 import com.plasticene.admin.model.vo.RoleMenuVO;
 import cn.hutool.core.collection.CollUtil;
+import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.plasticene.boot.common.pojo.PageResult;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -32,10 +37,22 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuDAO, RoleMenu> impl
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public Long create(RoleMenuParam param) {
-        RoleMenu roleMenu = PtcBeanUtils.copy(param, RoleMenu.class);
-        roleMenuDAO.insert(roleMenu);
-        return roleMenu.getId();
+    public void create(RoleMenuParam param) {
+        Long roleId = param.getRoleId();
+        List<Long> menuIds = param.getMenuIds();
+        Long orgId = LoginUserHolder.get().getOrgId();
+        PtcLambdaQueryWrapper<RoleMenu> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.eq(RoleMenu::getRoleId, param.getRoleId());
+        roleMenuDAO.delete(queryWrapper);
+        List<RoleMenu> roleMenus = new ArrayList<>();
+        menuIds.forEach(menuId -> {
+            RoleMenu roleMenu = new RoleMenu();
+            roleMenu.setRoleId(roleId);
+            roleMenu.setMenuId(menuId);
+            roleMenu.setOrgId(orgId);
+            roleMenus.add(roleMenu);
+        });
+        roleMenuDAO.insert(roleMenus);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -68,7 +85,23 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuDAO, RoleMenu> impl
         return PtcBeanUtils.copy(roleMenu, RoleMenuVO.class);
     }
 
+    @Override
+    public List<Long> listMenuIdByRoleId(Long roleId) {
+        return roleMenuDAO.listMenuIdsByRoleId(roleId);
+    }
 
+    @Override
+    public Map<Long, List<Long>> getRoleMenuMap(List<Long> roleIds) {
+        if (CollUtil.isEmpty(roleIds)) {
+            return Map.of();
+        }
+        PtcLambdaQueryWrapper<RoleMenu> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.in(RoleMenu::getRoleId, roleIds);
+        List<RoleMenu> roleMenus = roleMenuDAO.selectList(queryWrapper);
+        return roleMenus.stream().collect(Collectors.groupingBy(RoleMenu::getRoleId,
+                Collectors.mapping(RoleMenu::getMenuId, Collectors.toList())));
+
+    }
 
 
 }
