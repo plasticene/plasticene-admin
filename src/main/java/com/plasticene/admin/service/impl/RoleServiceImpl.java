@@ -70,9 +70,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleDAO, Role> implements RoleS
         List<RoleVO> voList = PtcBeanUtils.copyList(result.getList(), RoleVO.class);
         List<Long> roleIds = voList.stream().map(RoleVO::getId).toList();
         Map<Long, List<Long>> roleMenuMap = roleMenuService.getRoleMenuMap(roleIds);
-        voList.forEach(vo -> {
-            vo.setMenuIds(roleMenuMap.get(vo.getId()));
-        });
+        voList.forEach(vo -> vo.setMenuIds(roleMenuMap.get(vo.getId())));
         return new PageResult<>(voList, result.getTotal(), result.getPages());
     }
 

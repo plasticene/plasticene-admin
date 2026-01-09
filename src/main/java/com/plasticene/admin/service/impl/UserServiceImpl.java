@@ -91,7 +91,7 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         Long userId = loginUser.getId();
         User user = userDAO.selectById(userId);
         UserVO vo = PtcBeanUtils.copy(user, UserVO.class);
-        List<RoleVO> roles = userRoleDAO.listRoleByUserId(userId);
+        List<RoleVO> roles = userRoleDAO.listRolesByUserId(userId);
         vo.setRoles(roles);
         return vo;
     }

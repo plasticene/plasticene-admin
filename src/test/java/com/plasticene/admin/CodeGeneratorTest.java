@@ -19,6 +19,6 @@ public class CodeGeneratorTest {
 
     @Test
     public void testCodeGenerator() {
-        codeGenerator.generate("ZFJ", List.of("role", "user_role", "menu", "role_menu"), null);
+        codeGenerator.generate("ZFJ", List.of("dept"), null);
     }
 }

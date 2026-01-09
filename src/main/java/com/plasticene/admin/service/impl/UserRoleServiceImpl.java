@@ -71,12 +71,12 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleDAO, UserRole> impl
 
     @Override
     public List<RoleVO> listRoleByUserId(Long userId) {
-        return userRoleDAO.listRoleByUserId(userId);
+        return userRoleDAO.listRolesByUserId(userId);
     }
 
     @Override
     public List<Long> listRoleIdByUserId(Long userId) {
-        return userRoleDAO.listRoleIdByUserId(userId);
+        return userRoleDAO.listRoleIdsByUserId(userId);
     }
 
 

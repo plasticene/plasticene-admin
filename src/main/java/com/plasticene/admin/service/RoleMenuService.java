@@ -22,7 +22,6 @@ public interface RoleMenuService extends IService<RoleMenu> {
     /**
      * 创建角色菜单
      * @param param 角色菜单参数
-     * @return id
      */
     void create(RoleMenuParam param);
 

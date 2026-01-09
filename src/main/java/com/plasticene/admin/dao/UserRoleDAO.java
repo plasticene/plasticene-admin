@@ -15,8 +15,8 @@ import java.util.List;
  */
 public interface UserRoleDAO extends BaseMapperX<UserRole> {
 
-    List<RoleVO> listRoleByUserId(Long userId);
+    List<RoleVO> listRolesByUserId(Long userId);
 
-    List<Long> listRoleIdByUserId(Long userId);
+    List<Long> listRoleIdsByUserId(Long userId);
 
 }
