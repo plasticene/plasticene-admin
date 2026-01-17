@@ -2,7 +2,6 @@ package com.plasticene.admin.model.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import java.time.LocalDateTime;
 
 /**
 * <p>
