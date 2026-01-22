@@ -105,6 +105,15 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         return vo;
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void resetPassword(Long userId, String password) {
+        User user = new User();
+        user.setId(userId);
+        user.setPassword(password);
+        userDAO.updateById(user);
+    }
+
 
 }
 

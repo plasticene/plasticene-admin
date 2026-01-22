@@ -82,4 +82,11 @@ public class UserController {
         userRoleService.create(param);
         return ResponseVO.success();
     }
+
+    @Operation(summary = "重置密码")
+    @PostMapping("/password/reset")
+    public ResponseVO<Void> resetPassword(@RequestBody @Validated UserParam param) {
+        userService.resetPassword(param.getId(), param.getPassword());
+        return ResponseVO.success();
+    }
 }

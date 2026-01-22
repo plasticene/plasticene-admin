@@ -65,6 +65,13 @@ public interface UserService extends IService<User> {
      */
     UserVO getUserInfo();
 
+    /**
+     * 重置密码
+     * @param userId 用户id
+     * @param password 密码
+     */
+    void resetPassword(Long userId, String password);
+
 
 
 }

@@ -17,8 +17,6 @@ import java.time.LocalDateTime;
 public class UserParam {
     @Schema(description = "主键")
     private Long id;
-    @Schema(description = "公司id")
-    private Long orgId;
     @Schema(description = "用户名")
     private String username;
     @Schema(description = "密码")
