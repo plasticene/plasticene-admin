@@ -10,13 +10,19 @@ import com.plasticene.admin.model.param.UserRoleParam;
 import com.plasticene.admin.model.query.UserRoleQuery;
 import com.plasticene.admin.model.vo.UserRoleVO;
 import cn.hutool.core.collection.CollUtil;
+import com.plasticene.boot.common.user.LoginUser;
+import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.plasticene.boot.common.pojo.PageResult;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -33,10 +39,22 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleDAO, UserRole> impl
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public Long create(UserRoleParam param) {
-        UserRole userRole = PtcBeanUtils.copy(param, UserRole.class);
-        userRoleDAO.insert(userRole);
-        return userRole.getId();
+    public void create(UserRoleParam param) {
+        Long userId = param.getUserId();
+        List<Long> roleIds = param.getRoleIds();
+        LoginUser loginUser = LoginUserHolder.get();
+        PtcLambdaQueryWrapper<UserRole> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.eq(UserRole::getUserId, userId);
+        userRoleDAO.delete(queryWrapper);
+        List<UserRole> userRoles = new ArrayList<>(roleIds.size());
+        roleIds.forEach(roleId -> {
+            UserRole userRole = new UserRole();
+            userRole.setUserId(userId);
+            userRole.setRoleId(roleId);
+            userRole.setOrgId(loginUser.getOrgId());
+            userRoles.add(userRole);
+        });
+        userRoleDAO.insert(userRoles);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -77,6 +95,20 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleDAO, UserRole> impl
     @Override
     public List<Long> listRoleIdByUserId(Long userId) {
         return userRoleDAO.listRoleIdsByUserId(userId);
+    }
+
+    @Override
+    public Map<Long, List<Long>> getUserRoleMap(List<Long> userIds) {
+        if (CollUtil.isEmpty(userIds)) {
+            return Map.of();
+        }
+        PtcLambdaQueryWrapper<UserRole> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.in(UserRole::getUserId, userIds);
+        List<UserRole> userRoles = userRoleDAO.selectList(queryWrapper);
+        return userRoles.stream().collect(
+                Collectors.groupingBy(UserRole::getUserId,
+                        Collectors.mapping(UserRole::getRoleId, Collectors.toList()))
+        );
     }
 
 

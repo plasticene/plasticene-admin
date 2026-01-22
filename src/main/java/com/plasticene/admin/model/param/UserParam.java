@@ -33,4 +33,8 @@ public class UserParam {
     private Integer gender;
     @Schema(description = "状态  0：正常  -1：停用")
     private Integer status;
+    @Schema(description = "备注")
+    private String remark;
+    @Schema(description = "部门id")
+    private Long deptId;
 }

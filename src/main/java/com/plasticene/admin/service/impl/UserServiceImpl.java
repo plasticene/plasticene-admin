@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.plasticene.boot.common.pojo.PageResult;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -67,8 +68,16 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     @Override
     public PageResult<UserVO> page(UserQuery query) {
         PtcLambdaQueryWrapper<User> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.eqIfPresent(User::getUsername, query.getUsername())
+                .likeRightIfPresent(User::getNickname, query.getNickname())
+                .likeRightIfPresent(User::getMobile, query.getMobile())
+                .eqIfPresent(User::getStatus, query.getStatus())
+                .orderByDesc(User::getId);
         PageResult<User> result = userDAO.selectPage(query, queryWrapper);
         List<UserVO> voList = PtcBeanUtils.copyList(result.getList(), UserVO.class);
+        List<Long> userIds = voList.stream().map(UserVO::getId).toList();
+        Map<Long, List<Long>> userRoleMap = userRoleService.getUserRoleMap(userIds);
+        voList.forEach(vo -> vo.setRoleIds(userRoleMap.get(vo.getId())));
         return new PageResult<>(voList, result.getTotal(), result.getPages());
     }
 

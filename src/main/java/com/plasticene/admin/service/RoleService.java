@@ -51,6 +51,8 @@ public interface RoleService extends IService<Role> {
      */
     RoleVO detail(Long id);
 
+    List<RoleVO> listRoles();
+
 
 
 }

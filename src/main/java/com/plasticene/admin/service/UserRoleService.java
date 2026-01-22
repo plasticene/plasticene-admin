@@ -8,6 +8,7 @@ import com.plasticene.admin.model.vo.RoleVO;
 import com.plasticene.admin.model.vo.UserRoleVO;
 import com.plasticene.boot.common.pojo.PageResult;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -22,9 +23,8 @@ public interface UserRoleService extends IService<UserRole> {
     /**
      * 创建用户角色
      * @param param 用户角色参数
-     * @return id
      */
-    Long create(UserRoleParam param);
+    void create(UserRoleParam param);
 
     /**
      * 更新用户角色
@@ -65,6 +65,14 @@ public interface UserRoleService extends IService<UserRole> {
      * @return 角色id列表
      */
     List<Long> listRoleIdByUserId(Long userId);
+
+
+    /**
+     * 获取用户角色map
+     * @param userIds 用户id列表
+     * @return 用户角色map
+     */
+    Map<Long, List<Long>> getUserRoleMap(List<Long> userIds);
 
 
 

@@ -1,5 +1,7 @@
 package com.plasticene.admin.controller;
 
+import com.plasticene.admin.model.param.UserRoleParam;
+import com.plasticene.admin.service.UserRoleService;
 import com.plasticene.admin.service.UserService;
 import com.plasticene.admin.model.param.UserParam;
 import com.plasticene.admin.model.query.UserQuery;
@@ -29,6 +31,8 @@ public class UserController {
 
     @Resource
     private UserService userService;
+    @Resource
+    private UserRoleService userRoleService;
 
     @PostMapping
     @Operation(summary = "创建用户")
@@ -70,5 +74,12 @@ public class UserController {
     public ResponseVO<UserVO> getUserInfo() {
         UserVO vo = userService.getUserInfo();
         return ResponseVO.success(vo);
+    }
+
+    @Operation(summary = "分配角色")
+    @PostMapping("/role/assign")
+    public ResponseVO<Void> assignRole(@RequestBody @Validated UserRoleParam param) {
+        userRoleService.create(param);
+        return ResponseVO.success();
     }
 }

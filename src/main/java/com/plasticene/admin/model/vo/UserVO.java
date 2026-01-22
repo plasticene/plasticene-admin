@@ -38,4 +38,10 @@ public class UserVO {
     private List<RoleVO> roles;
     @Schema(description = "菜单信息")
     private List<MenuVO> menus;
+    @Schema(description = "备注")
+    private String remark;
+    @Schema(description = "部门id")
+    private Long deptId;
+    @Schema(description = "角色id")
+    private List<Long> roleIds;
 }

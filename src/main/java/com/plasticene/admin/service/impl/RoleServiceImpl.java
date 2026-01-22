@@ -10,6 +10,7 @@ import com.plasticene.admin.model.param.RoleParam;
 import com.plasticene.admin.model.query.RoleQuery;
 import com.plasticene.admin.model.vo.RoleVO;
 import cn.hutool.core.collection.CollUtil;
+import com.plasticene.boot.common.user.LoginUser;
 import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
@@ -78,6 +79,16 @@ public class RoleServiceImpl extends ServiceImpl<RoleDAO, Role> implements RoleS
     public RoleVO detail(Long id) {
         Role role = roleDAO.selectById(id);
         return PtcBeanUtils.copy(role, RoleVO.class);
+    }
+
+    @Override
+    public List<RoleVO> listRoles() {
+        LoginUser loginUser = LoginUserHolder.get();
+        PtcLambdaQueryWrapper<Role> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.eq(Role::getOrgId, loginUser.getOrgId());
+        queryWrapper.orderByDesc(Role::getId);
+        List<Role> roleList = roleDAO.selectList(queryWrapper);
+        return PtcBeanUtils.copyList(roleList, RoleVO.class);
     }
 
 

@@ -1,8 +1,11 @@
 package com.plasticene.admin.model.param;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
 * <p>
@@ -15,12 +18,10 @@ import java.time.LocalDateTime;
 @Data
 @Schema(description = "用户角色")
 public class UserRoleParam {
-    @Schema(description = "主键")
-    private Long id;
-    @Schema(description = "公司id")
-    private Long orgId;
     @Schema(description = "用户id")
+    @NotNull(message = "用户id不能为空")
     private Long userId;
     @Schema(description = "角色id")
-    private Long roleId;
+    @NotEmpty(message = "角色id不能为空")
+    private List<Long> roleIds;
 }

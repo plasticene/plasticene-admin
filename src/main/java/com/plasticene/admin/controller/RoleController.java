@@ -76,5 +76,12 @@ public class RoleController {
         return ResponseVO.success();
     }
 
+    @Operation(summary = "获取角色列表")
+    @GetMapping("/list")
+    public ResponseVO<List<RoleVO>> listRoles() {
+        List<RoleVO> roles = roleService.listRoles();
+        return ResponseVO.success(roles);
+    }
+
 
 }

@@ -93,4 +93,10 @@ public class User extends BaseDO {
      */
     @TableField("is_admin")
     private Integer isAdmin;
+
+    /**
+     * 备注
+     */
+    @TableField("remark")
+    private String remark;
 }

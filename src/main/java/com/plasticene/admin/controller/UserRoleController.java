@@ -30,12 +30,6 @@ public class UserRoleController {
     @Resource
     private UserRoleService userRoleService;
 
-    @PostMapping
-    @Operation(summary = "创建用户角色")
-    public ResponseVO<Long> create(@RequestBody @Validated UserRoleParam param) {
-        Long id = userRoleService.create(param);
-        return ResponseVO.success(id);
-    }
 
     @PutMapping
     @Operation(summary = "修改用户角色")
