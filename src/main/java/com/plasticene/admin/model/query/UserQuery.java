@@ -26,4 +26,6 @@ public class UserQuery extends PageQuery {
     private String mobile;
     @Schema(description = "状态  0：正常  -1：停用")
     private Integer status;
+    @Schema(description = "部门id")
+    private Long deptId;
 }

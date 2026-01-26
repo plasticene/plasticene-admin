@@ -72,6 +72,7 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
                 .likeRightIfPresent(User::getNickname, query.getNickname())
                 .likeRightIfPresent(User::getMobile, query.getMobile())
                 .eqIfPresent(User::getStatus, query.getStatus())
+                .eqIfPresent(User::getDeptId, query.getDeptId())
                 .orderByDesc(User::getId);
         PageResult<User> result = userDAO.selectPage(query, queryWrapper);
         List<UserVO> voList = PtcBeanUtils.copyList(result.getList(), UserVO.class);
