@@ -18,8 +18,6 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = true)
 @Schema(description = "菜单")
 public class MenuQuery extends PageQuery {
-    @Schema(description = "主键")
-    private Long id;
     @Schema(description = "菜单名称")
     private String name;
     @Schema(description = "父级id")

@@ -18,10 +18,6 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = true)
 @Schema(description = "用户角色")
 public class UserRoleQuery extends PageQuery {
-    @Schema(description = "主键")
-    private Long id;
-    @Schema(description = "公司id")
-    private Long orgId;
     @Schema(description = "用户id")
     private Long userId;
     @Schema(description = "角色id")

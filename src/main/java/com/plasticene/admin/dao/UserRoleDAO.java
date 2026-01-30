@@ -15,8 +15,18 @@ import java.util.List;
  */
 public interface UserRoleDAO extends BaseMapperX<UserRole> {
 
+    /**
+     * 根据用户id查询角色
+     * @param userId 用呼id
+     * @return 角色列表
+     */
     List<RoleVO> listRolesByUserId(Long userId);
 
+    /**
+     * 根据用户id查询角色id
+     * @param userId 用呼id
+     * @return 角色id列表
+     */
     List<Long> listRoleIdsByUserId(Long userId);
 
 }

@@ -17,10 +17,6 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @Schema(description = "部门")
 public class DeptQuery extends PageQuery {
-    @Schema(description = "主键")
-    private Long id;
-    @Schema(description = "公司id")
-    private Long orgId;
     @Schema(description = "部门名称")
     private String name;
     @Schema(description = "父级部门id")

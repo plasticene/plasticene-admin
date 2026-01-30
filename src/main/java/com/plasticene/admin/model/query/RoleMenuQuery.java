@@ -18,10 +18,6 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = true)
 @Schema(description = "角色菜单")
 public class RoleMenuQuery extends PageQuery {
-    @Schema(description = "主键")
-    private Long id;
-    @Schema(description = "公司id")
-    private Long orgId;
     @Schema(description = "角色id")
     private Long roleId;
     @Schema(description = "菜单id")
