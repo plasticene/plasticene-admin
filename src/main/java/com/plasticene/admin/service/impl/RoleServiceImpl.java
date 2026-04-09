@@ -82,10 +82,10 @@ public class RoleServiceImpl extends ServiceImpl<RoleDAO, Role> implements RoleS
     }
 
     @Override
-    public List<RoleVO> listRoles() {
+    public List<RoleVO> list(Integer status) {
         LoginUser loginUser = LoginUserHolder.get();
         PtcLambdaQueryWrapper<Role> queryWrapper = new PtcLambdaQueryWrapper<>();
-        queryWrapper.eq(Role::getOrgId, loginUser.getOrgId());
+        queryWrapper.eq(Role::getOrgId, loginUser.getOrgId()).eqIfPresent(Role::getStatus, status);
         queryWrapper.orderByDesc(Role::getId);
         List<Role> roleList = roleDAO.selectList(queryWrapper);
         return PtcBeanUtils.copyList(roleList, RoleVO.class);

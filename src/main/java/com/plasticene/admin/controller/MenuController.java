@@ -6,6 +6,7 @@ import com.plasticene.admin.model.query.MenuQuery;
 import com.plasticene.admin.model.vo.MenuVO;
 import com.plasticene.boot.common.pojo.PageResult;
 import com.plasticene.boot.common.pojo.ResponseVO;
+import com.plasticene.boot.web.core.anno.ApiLog;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -26,6 +27,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/menu")
 @Tag(name = "菜单")
+@ApiLog
 public class MenuController {
 
     @Resource

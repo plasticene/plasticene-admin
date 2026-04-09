@@ -8,11 +8,15 @@ import com.plasticene.admin.model.query.UserQuery;
 import com.plasticene.admin.model.vo.UserVO;
 import com.plasticene.boot.common.pojo.PageResult;
 import com.plasticene.boot.common.pojo.ResponseVO;
+import com.plasticene.boot.web.core.anno.ApiLog;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -27,6 +31,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/user")
 @Tag(name = "用户")
+@ApiLog
+@Slf4j
 public class UserController {
 
     @Resource
@@ -59,6 +65,7 @@ public class UserController {
     @Operation(summary = "分页查询用户")
     public ResponseVO<PageResult<UserVO>> page(@Validated UserQuery query) {
         PageResult<UserVO> pageResult = userService.page(query);
+        log.info("分页查询用户列表成功");
         return ResponseVO.success(pageResult);
     }
 
@@ -89,4 +96,12 @@ public class UserController {
         userService.resetPassword(param.getId(), param.getPassword());
         return ResponseVO.success();
     }
+
+    @Operation(summary = "获取用户列表")
+    @GetMapping("/list")
+    public ResponseVO<List<UserVO>> list(@RequestParam(value = "status", required = false) Integer status) {
+        List<UserVO> voList = userService.list(status);
+        return ResponseVO.success(voList);
+    }
+
 }

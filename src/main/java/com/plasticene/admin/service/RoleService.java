@@ -6,6 +6,7 @@ import com.plasticene.admin.model.param.RoleParam;
 import com.plasticene.admin.model.query.RoleQuery;
 import com.plasticene.admin.model.vo.RoleVO;
 import com.plasticene.boot.common.pojo.PageResult;
+
 import java.util.List;
 
 /**
@@ -51,11 +52,13 @@ public interface RoleService extends IService<Role> {
      */
     RoleVO detail(Long id);
 
+
     /**
-     * 获取所有角色列表
-     * @return 角色列表
+     * 查询角色列表
+     * @param status 角色状态 0-禁用 1-正常
+     * @return RoleVO
      */
-    List<RoleVO> listRoles();
+    List<RoleVO> list(Integer status);
 
 
 

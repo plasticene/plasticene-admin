@@ -8,6 +8,7 @@ import com.plasticene.admin.model.query.RoleQuery;
 import com.plasticene.admin.model.vo.RoleVO;
 import com.plasticene.boot.common.pojo.PageResult;
 import com.plasticene.boot.common.pojo.ResponseVO;
+import com.plasticene.boot.web.core.anno.ApiLog;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -27,6 +28,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/role")
 @Tag(name = "角色")
+@ApiLog
 public class RoleController {
 
     @Resource
@@ -78,9 +80,9 @@ public class RoleController {
 
     @Operation(summary = "获取角色列表")
     @GetMapping("/list")
-    public ResponseVO<List<RoleVO>> listRoles() {
-        List<RoleVO> roles = roleService.listRoles();
-        return ResponseVO.success(roles);
+    public ResponseVO<List<RoleVO>> listRoles(@RequestParam(value = "status", required = false) Integer status) {
+        List<RoleVO> voList = roleService.list(status);
+        return ResponseVO.success(voList);
     }
 
 

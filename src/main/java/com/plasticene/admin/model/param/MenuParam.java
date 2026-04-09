@@ -40,7 +40,7 @@ public class MenuParam {
     @Schema(description = "序号")
     private Integer seq;
     @Schema(description = "是否启用 0：否  1：是")
-    private Integer enable;
+    private Integer status;
     @Schema(description = "权限标识")
     private String permission;
 }

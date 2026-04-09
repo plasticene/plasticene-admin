@@ -6,6 +6,7 @@ import com.plasticene.admin.model.query.DeptQuery;
 import com.plasticene.admin.model.vo.DeptVO;
 import com.plasticene.boot.common.pojo.PageResult;
 import com.plasticene.boot.common.pojo.ResponseVO;
+import com.plasticene.boot.web.core.anno.ApiLog;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -25,6 +26,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/dept")
 @Tag(name = "部门管理")
+@ApiLog
 public class DeptController {
 
     @Resource
@@ -67,8 +69,8 @@ public class DeptController {
 
     @Operation(summary = "获取部门列表")
     @GetMapping("/list")
-    public ResponseVO<List<DeptVO>> listDept() {
-        List<DeptVO> list = deptService.listDept();
+    public ResponseVO<List<DeptVO>> list(@RequestParam(value = "status", required = false) Integer status) {
+        List<DeptVO> list = deptService.list(status);
         return ResponseVO.success(list);
     }
 }

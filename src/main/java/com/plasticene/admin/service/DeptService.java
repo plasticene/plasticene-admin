@@ -54,9 +54,10 @@ public interface DeptService extends IService<Dept> {
 
     /**
      * 查询部门列表
+     * @param status 状态 0-禁用 1-正常
      * @return 部门列表
      */
-    List<DeptVO> listDept();
+    List<DeptVO> list(Integer status);
 
 
 

@@ -9,6 +9,7 @@ import com.plasticene.admin.model.param.DeptParam;
 import com.plasticene.admin.model.query.DeptQuery;
 import com.plasticene.admin.model.vo.DeptVO;
 import cn.hutool.core.collection.CollUtil;
+import com.plasticene.boot.common.user.LoginUser;
 import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.common.utils.TreeUtils;
@@ -73,8 +74,10 @@ public class DeptServiceImpl extends ServiceImpl<DeptDAO, Dept> implements DeptS
     }
 
     @Override
-    public List<DeptVO> listDept() {
+    public List<DeptVO> list(Integer status) {
+        LoginUser loginUser = LoginUserHolder.get();
         PtcLambdaQueryWrapper<Dept> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.eq(Dept::getOrgId, loginUser.getOrgId()).eqIfPresent(Dept::getStatus, status);
         queryWrapper.orderByDesc(Dept::getId);
         List<Dept> deptList = deptDAO.selectList(queryWrapper);
         List<DeptVO> voList = PtcBeanUtils.copyList(deptList, DeptVO.class);

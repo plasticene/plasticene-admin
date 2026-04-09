@@ -79,8 +79,8 @@ public class Menu extends BaseDO {
     /**
      * 是否启用 0：否  1：是
      */
-    @TableField("enable")
-    private Integer enable;
+    @TableField("status")
+    private Integer status;
 
     /**
      * 权限标识

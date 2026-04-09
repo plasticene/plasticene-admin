@@ -72,6 +72,13 @@ public interface UserService extends IService<User> {
      */
     void resetPassword(Long userId, String password);
 
+    /**
+     * 获取用户列表(用于下拉框)
+     * @param status 状态 0:禁用 1:正常  可以不传即null
+     * @return 用户列表
+     */
+    List<UserVO> list(Integer status);
+
 
 
 }

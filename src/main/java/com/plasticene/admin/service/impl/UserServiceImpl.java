@@ -115,6 +115,16 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         userDAO.updateById(user);
     }
 
+    @Override
+    public List<UserVO> list(Integer status) {
+        LoginUser loginUser = LoginUserHolder.get();
+        PtcLambdaQueryWrapper<User> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.eq(User::getOrgId, loginUser.getOrgId()).eqIfPresent(User::getStatus, status);
+        queryWrapper.orderByDesc(User::getId);
+        List<User> users = userDAO.selectList(queryWrapper);
+        return PtcBeanUtils.copyList(users, UserVO.class);
+    }
+
 
 }
 

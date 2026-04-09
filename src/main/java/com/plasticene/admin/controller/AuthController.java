@@ -4,6 +4,7 @@ import com.plasticene.admin.model.param.LoginParam;
 import com.plasticene.admin.model.vo.LoginVO;
 import com.plasticene.admin.service.AuthService;
 import com.plasticene.boot.common.pojo.ResponseVO;
+import com.plasticene.boot.web.core.anno.ApiLog;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -20,6 +21,7 @@ import java.util.List;
 @Tag(name = "认证管理")
 @RestController
 @RequestMapping("/auth")
+@ApiLog
 public class AuthController {
     @Resource
     private AuthService authService;
