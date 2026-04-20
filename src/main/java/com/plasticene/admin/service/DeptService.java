@@ -7,6 +7,7 @@ import com.plasticene.admin.model.query.DeptQuery;
 import com.plasticene.admin.model.vo.DeptVO;
 import com.plasticene.boot.common.pojo.PageResult;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -58,6 +59,12 @@ public interface DeptService extends IService<Dept> {
      * @return 部门列表
      */
     List<DeptVO> list(Integer status);
+
+    /**
+     * 获取部门名称map
+     * @return 部门名称map
+     */
+    Map<Long, String> getDeptNameMap();
 
 
 

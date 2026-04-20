@@ -5,6 +5,8 @@ import com.plasticene.admin.dao.UserRoleDAO;
 import com.plasticene.admin.entity.User;
 import com.plasticene.admin.dao.UserDAO;
 import com.plasticene.admin.model.vo.RoleVO;
+import com.plasticene.admin.service.DeptService;
+import com.plasticene.admin.service.RoleService;
 import com.plasticene.admin.service.UserRoleService;
 import com.plasticene.admin.service.UserService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -17,12 +19,14 @@ import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
 import jakarta.annotation.Resource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.plasticene.boot.common.pojo.PageResult;
+
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -38,8 +42,12 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     private UserDAO userDAO;
     @Resource
     private UserRoleService userRoleService;
-    @Autowired
+    @Resource
     private UserRoleDAO userRoleDAO;
+    @Resource
+    private DeptService deptService;
+    @Resource
+    private RoleService roleService;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -78,7 +86,19 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         List<UserVO> voList = PtcBeanUtils.copyList(result.getList(), UserVO.class);
         List<Long> userIds = voList.stream().map(UserVO::getId).toList();
         Map<Long, List<Long>> userRoleMap = userRoleService.getUserRoleMap(userIds);
-        voList.forEach(vo -> vo.setRoleIds(userRoleMap.get(vo.getId())));
+        Map<Long, String> deptNameMap = deptService.getDeptNameMap();
+        Map<Long, String> roleNameMap = roleService.getRoleNameMap();
+        voList.forEach(vo -> {
+            vo.setRoleIds(userRoleMap.get(vo.getId()));
+            if (CollUtil.isNotEmpty(vo.getRoleIds())) {
+                List<String> roleNames = vo.getRoleIds().stream()
+                        .map(roleNameMap::get)
+                        .filter(Objects::nonNull) // 过滤掉 Map 中找不到的名称，防止 Null 加入 List
+                        .collect(Collectors.toList());
+                vo.setRoleNames(roleNames);
+            }
+            vo.setDeptName(deptNameMap.get(vo.getDeptId()));
+        });
         return new PageResult<>(voList, result.getTotal(), result.getPages());
     }
 

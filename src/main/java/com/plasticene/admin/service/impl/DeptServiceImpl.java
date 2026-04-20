@@ -19,7 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.plasticene.boot.common.pojo.PageResult;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -86,6 +88,15 @@ public class DeptServiceImpl extends ServiceImpl<DeptDAO, Dept> implements DeptS
                 (parent, child) -> Objects.equals(parent.getId(), child.getParentId()),
                 DeptVO::setChildren
                 );
+    }
+
+    @Override
+    public Map<Long, String> getDeptNameMap() {
+        PtcLambdaQueryWrapper<Dept> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.eq(Dept::getOrgId, LoginUserHolder.get().getOrgId());
+        queryWrapper.select(Dept::getId, Dept::getName);
+        List<Dept> deptList = deptDAO.selectList(queryWrapper);
+        return deptList.stream().collect(Collectors.toMap(Dept::getId, Dept::getName));
     }
 
 

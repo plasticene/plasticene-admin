@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import com.plasticene.boot.common.pojo.PageResult;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -91,7 +92,14 @@ public class RoleServiceImpl extends ServiceImpl<RoleDAO, Role> implements RoleS
         return PtcBeanUtils.copyList(roleList, RoleVO.class);
     }
 
-
+    @Override
+    public Map<Long, String> getRoleNameMap() {
+        PtcLambdaQueryWrapper<Role> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.eq(Role::getOrgId, LoginUserHolder.get().getOrgId());
+        queryWrapper.select(Role::getId, Role::getName);
+        List<Role> roleList = roleDAO.selectList(queryWrapper);
+        return roleList.stream().collect(Collectors.toMap(Role::getId, Role::getName));
+    }
 
 
 }

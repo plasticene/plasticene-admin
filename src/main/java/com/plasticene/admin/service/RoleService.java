@@ -8,6 +8,7 @@ import com.plasticene.admin.model.vo.RoleVO;
 import com.plasticene.boot.common.pojo.PageResult;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * <p>
@@ -59,6 +60,13 @@ public interface RoleService extends IService<Role> {
      * @return RoleVO
      */
     List<RoleVO> list(Integer status);
+
+
+    /**
+     * 获取角色名称map
+     * @return 角色名称map
+     */
+    Map<Long, String> getRoleNameMap();
 
 
 
