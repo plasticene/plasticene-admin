@@ -54,11 +54,11 @@ public interface DeptService extends IService<Dept> {
 
 
     /**
-     * 查询部门列表
+     * 查询部门树
      * @param status 状态 0-禁用 1-正常
-     * @return 部门列表
+     * @return 部门树
      */
-    List<DeptVO> list(Integer status);
+    List<DeptVO> tree(Integer status);
 
     /**
      * 获取部门名称map

@@ -67,10 +67,10 @@ public class DeptController {
         return ResponseVO.success(vo);
     }
 
-    @Operation(summary = "获取部门列表")
-    @GetMapping("/list")
-    public ResponseVO<List<DeptVO>> list(@RequestParam(value = "status", required = false) Integer status) {
-        List<DeptVO> list = deptService.list(status);
+    @Operation(summary = "获取部门树")
+    @GetMapping("/tree")
+    public ResponseVO<List<DeptVO>> tree(@RequestParam(value = "status", required = false) Integer status) {
+        List<DeptVO> list = deptService.tree(status);
         return ResponseVO.success(list);
     }
 }

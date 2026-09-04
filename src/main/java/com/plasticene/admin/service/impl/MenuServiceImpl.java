@@ -71,7 +71,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuDAO, Menu> implements MenuS
     }
 
     @Override
-    public List<MenuVO> listMenu() {
+    public List<MenuVO> tree() {
         List<Menu> menus = menuDAO.selectList();
         List<MenuVO> voList = PtcBeanUtils.copyList(menus, MenuVO.class);
         return TreeUtils.listToTree(voList,

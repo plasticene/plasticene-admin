@@ -71,14 +71,14 @@ public class MenuController {
     @Operation(summary = "获取所有菜单")
     @GetMapping("/all")
     public ResponseVO<List<MenuVO>> listAll() {
-        List<MenuVO> voList = menuService.listMenu();
+        List<MenuVO> voList = menuService.tree();
         return ResponseVO.success(voList);
     }
 
-    @Operation(summary = "获取菜单列表")
-    @GetMapping("/list")
-    public ResponseVO<List<MenuVO>> listMenus() {
-        List<MenuVO> voList = menuService.listMenu();
+    @Operation(summary = "获取菜单树")
+    @GetMapping("/tree")
+    public ResponseVO<List<MenuVO>> tree() {
+        List<MenuVO> voList = menuService.tree();
         return ResponseVO.success(voList);
     }
 }

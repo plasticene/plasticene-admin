@@ -52,10 +52,10 @@ public interface MenuService extends IService<Menu> {
     MenuVO detail(Long id);
 
     /**
-     * 查询所有菜单列表
+     * 查询菜单树
      * @return 菜单列表
      */
-    List<MenuVO> listMenu();
+    List<MenuVO> tree();
 
 
 

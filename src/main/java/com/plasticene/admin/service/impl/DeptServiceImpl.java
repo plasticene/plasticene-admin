@@ -76,7 +76,7 @@ public class DeptServiceImpl extends ServiceImpl<DeptDAO, Dept> implements DeptS
     }
 
     @Override
-    public List<DeptVO> list(Integer status) {
+    public List<DeptVO> tree(Integer status) {
         LoginUser loginUser = LoginUserHolder.get();
         PtcLambdaQueryWrapper<Dept> queryWrapper = new PtcLambdaQueryWrapper<>();
         queryWrapper.eq(Dept::getOrgId, loginUser.getOrgId()).eqIfPresent(Dept::getStatus, status);
