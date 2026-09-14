@@ -123,6 +123,8 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         UserVO vo = PtcBeanUtils.copy(user, UserVO.class);
         List<RoleVO> roles = userRoleDAO.listRolesByUserId(userId);
         vo.setRoles(roles);
+        vo.setRoleIds(roles.stream().map(RoleVO::getId).toList());
+        vo.setRoleNames(roles.stream().map(RoleVO::getName).toList());
         return vo;
     }
 
@@ -147,4 +149,3 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
 
 
 }
-

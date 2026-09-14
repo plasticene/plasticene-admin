@@ -6,6 +6,7 @@ import com.plasticene.admin.entity.User;
 import com.plasticene.admin.model.vo.LoginVO;
 import com.plasticene.admin.properties.AuthProperties;
 import com.plasticene.admin.service.AuthService;
+import com.plasticene.admin.service.UserRoleService;
 import com.plasticene.admin.service.UserService;
 import com.plasticene.boot.common.exception.BizException;
 import com.plasticene.boot.common.user.LoginUser;
@@ -29,6 +30,8 @@ public class AuthServiceImpl implements AuthService {
     @Resource
     private UserService userService;
     @Resource
+    private UserRoleService userRoleService;
+    @Resource
     private StringRedisTemplate stringRedisTemplate;
     @Resource
     private AuthProperties authProperties;
@@ -45,6 +48,7 @@ public class AuthServiceImpl implements AuthService {
         }
         String token = UUID.randomUUID().toString().replace("-", "");
         LoginUser loginUser = PtcBeanUtils.copy(user, LoginUser.class);
+        loginUser.setRoleIds(userRoleService.listRoleIdByUserId(user.getId()));
         loginUser.setAccessToken(token);
         loginUser.setExpireTime(LocalDateTime.now().plusMinutes(authProperties.getTokenExpireTime()));
         stringRedisTemplate.opsForValue().set(AuthConstant.LOGIN_TOKEN + token, JSON.toJSONString(loginUser),
