@@ -71,7 +71,7 @@ public class User extends BaseDO {
     private Integer gender;
 
     /**
-     * 状态  0：正常  -1：停用
+     * 状态  0：禁用  1：启用
      */
     @TableField("status")
     private Integer status;

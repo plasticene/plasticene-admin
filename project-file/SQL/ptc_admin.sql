@@ -19,7 +19,7 @@ CREATE TABLE `user` (
                         `mobile` varchar(20) NOT NULL COMMENT '手机号',
                         `email` varchar(50) DEFAULT NULL COMMENT '邮箱',
                         `gender` tinyint(4) NOT NULL DEFAULT '0' COMMENT '性别 0：男  1：女',
-                        `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '状态  0：正常  -1：停用',
+                        `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '状态  0：禁用  1：启用',
                         `creator` bigint(20) NOT NULL COMMENT '创建人',
                         `updater` bigint(20) DEFAULT NULL COMMENT '更新人',
                         `create_time` datetime DEFAULT NULL COMMENT '创建时间',

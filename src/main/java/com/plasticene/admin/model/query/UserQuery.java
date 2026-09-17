@@ -24,7 +24,7 @@ public class UserQuery extends PageQuery {
     private String nickname;
     @Schema(description = "手机号")
     private String mobile;
-    @Schema(description = "状态  0：正常  -1：停用")
+    @Schema(description = "状态  0：禁用  1：启用")
     private Integer status;
     @Schema(description = "部门id")
     private Long deptId;

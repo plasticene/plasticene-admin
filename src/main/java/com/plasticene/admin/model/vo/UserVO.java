@@ -32,7 +32,7 @@ public class UserVO {
     private String email;
     @Schema(description = "性别 0：男  1：女")
     private Integer gender;
-    @Schema(description = "状态  0：正常  -1：停用")
+    @Schema(description = "状态  0：禁用  1：启用")
     private Integer status;
     @Schema(description = "角色信息")
     private List<RoleVO> roles;
