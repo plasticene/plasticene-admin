@@ -53,6 +53,7 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     @Override
     public Long create(UserParam param) {
         User user = PtcBeanUtils.copy(param, User.class);
+        user.setOrgId(LoginUserHolder.get().getOrgId());
         userDAO.insert(user);
         return user.getId();
     }
