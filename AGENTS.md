@@ -43,7 +43,6 @@
 - 使用 Java 21，保持现有 Spring Boot、MyBatis-Plus 和 Plasticene Starter 的实现方式。
 - 使用 4 空格缩进、UTF-8、LF 和文件末尾换行；不要为单一需求批量格式化无关文件。
 - 可以沿用项目已有的 Lombok、`@Resource`、`PtcBeanUtils` 和 `PtcLambdaQueryWrapper` 用法。
-- 新增 Java 文件时，顶级类、接口、枚举或记录必须添加职责说明、作者和创建日期 Javadoc；作者固定为 `ZFJ`，`@since` 使用当天日期，格式为 `yyyy-MM-dd`。
 - Controller 只负责参数接收、校验和响应包装，业务逻辑放在 Service。
 - 写操作应根据一致性要求使用 `@Transactional(rollbackFor = Exception.class)`，不要在事务提交前产生不可回滚的外部副作用。
 - 使用明确的 Param、Query、DTO 和 VO，不直接把 Entity 作为对外接口契约。
