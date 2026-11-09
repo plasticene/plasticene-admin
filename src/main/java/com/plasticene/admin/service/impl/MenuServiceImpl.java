@@ -9,6 +9,7 @@ import com.plasticene.admin.model.param.MenuParam;
 import com.plasticene.admin.model.query.MenuQuery;
 import com.plasticene.admin.model.vo.MenuVO;
 import cn.hutool.core.collection.CollUtil;
+import com.plasticene.boot.common.constant.CommonConstant;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.common.utils.TreeUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
@@ -72,7 +73,10 @@ public class MenuServiceImpl extends ServiceImpl<MenuDAO, Menu> implements MenuS
 
     @Override
     public List<MenuVO> tree() {
-        List<Menu> menus = menuDAO.selectList();
+        PtcLambdaQueryWrapper<Menu> queryWrapper = new PtcLambdaQueryWrapper<>();
+        queryWrapper.eq(Menu::getStatus, CommonConstant.IS_ON);
+        queryWrapper.orderByAsc(Menu::getSeq).orderByDesc(Menu::getId);
+        List<Menu> menus = this.list(queryWrapper);
         List<MenuVO> voList = PtcBeanUtils.copyList(menus, MenuVO.class);
         return TreeUtils.listToTree(voList,
                 m -> m.getParentId() == 0L,
