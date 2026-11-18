@@ -40,11 +40,8 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginVO login(String username, String password) {
         User user = userService.getUserByUsername(username);
-        if (Objects.isNull(user)) {
-            throw new BizException("用户名不存在");
-        }
-        if (!Objects.equals(password, user.getPassword())) {
-            throw new BizException("密码错误");
+        if (Objects.isNull(user) || !Objects.equals(password, user.getPassword())) {
+            throw new BizException("用户名或者密码错误");
         }
         String token = UUID.randomUUID().toString().replace("-", "");
         LoginUser loginUser = PtcBeanUtils.copy(user, LoginUser.class);
