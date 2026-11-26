@@ -4,8 +4,8 @@
 
 ## 项目概况
 
-- 本项目是 Plasticene 后台管理系统的 Java 后端系统设置服务。
-- 主要负责认证登录、用户、部门、角色、菜单以及用户角色、角色菜单关系管理。
+- 本项目是 Plasticene 后台管理系统的 Java 后端统一应用（系统设置、FLOW 和业务审批）。
+- 主要负责系统设置、审批流程和采购审批；系统设置包括认证登录、用户、部门、角色、菜单及关系管理。
 - 技术栈为 Java 21、Spring Boot、MyBatis-Plus、MySQL、Redis、JUnit 5 和 Mockito。
 - Maven 坐标为 `com.plasticene:plasticene-admin`，父 POM 为 `com.plasticene.boot:plasticene-boot-starter-parent:2025.3.0`。
 - 服务默认端口为 `9000`，上下文路径为 `/api`。
@@ -13,8 +13,8 @@
 ## 全栈协作边界
 
 - `plasticene-admin-vben` 是 Vue 前端。
-- `plasticene-boot-starter-flow` 是 Java 后端审批流 FLOW 服务。
-- `plasticene-admin` 是本系统设置服务。
+- `plasticene-boot-starter-flow` 提供嵌入式 FLOW 自动装配，`plasticene-flow-rest` 提供可选 HTTP 接口；均由本应用承载。
+- `plasticene-admin` 是统一后台应用，前端不再依赖独立的 FLOW example 服务。
 - 涉及业务功能时，必须检查前端调用、接口 VO、数据库结构和其他后端服务的影响。
 - 修改其他仓库前，先读取该仓库根目录的 `AGENTS.md`。
 - 后端接口 VO 是接口契约来源；字段变化时同步检查前端类型、表单、列表、详情和回显。
@@ -23,20 +23,15 @@
 
 ## 目录与职责
 
-- `src/main/java/com/plasticene/admin/controller/`：HTTP 接口，统一返回 `ResponseVO`，分页接口返回 `PageResult`。
-- `src/main/java/com/plasticene/admin/service/`：业务服务接口。
-- `src/main/java/com/plasticene/admin/service/impl/`：业务实现与事务边界。
-- `src/main/java/com/plasticene/admin/dao/`：MyBatis Mapper 接口。
-- `src/main/java/com/plasticene/admin/entity/`：数据库实体。
-- `src/main/java/com/plasticene/admin/model/param/`：写接口参数。
-- `src/main/java/com/plasticene/admin/model/query/`：查询参数。
-- `src/main/java/com/plasticene/admin/model/dto/`：内部数据传输对象。
-- `src/main/java/com/plasticene/admin/model/vo/`：对外接口契约。
-- `src/main/java/com/plasticene/admin/filter/`：认证过滤器及注册配置。
+- `src/main/java/com/plasticene/admin/system/{auth,user,dept,role,menu}/`：按业务功能组织系统设置代码，各功能内收拢 Controller、Service、DAO、Entity、Param、Query、DTO 和 VO。
+- `src/main/java/com/plasticene/admin/flow/`：宿主流程授权和本地组织查询适配，不放引擎实现。
+- `src/main/java/com/plasticene/admin/flow/demo/purchase/`：采购申请及审批变量、流程接入和事件回调。
 - `src/main/resources/mapper/`：MyBatis XML 映射。
 - `src/main/resources/application*.yml`：应用与环境配置。
 - `project-file/SQL/ptc_admin.sql`：系统设置服务数据库结构参考。
-- `src/test/java/`：单元测试、上下文测试与代码生成测试。
+- `src/test/java/`：单元测试、上下文测试与代码生成测试；代码生成时显式指定业务功能包。
+- `docs/deployment/flow-integration.md`：统一部署及历史流程数据迁移说明。
+- `docs/sql/{flow,purchase}/`：FLOW 和采购建表脚本，只供人工核对执行。
 
 ## 编码约定
 

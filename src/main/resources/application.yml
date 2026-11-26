@@ -9,3 +9,16 @@ spring:
   profiles:
     active: dev
 
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+ptc:
+  flow:
+    http:
+      enabled: true
+    business-fields:
+      enabled: true
+    event:
+      enabled: false
+    timeout:
+      enabled: false

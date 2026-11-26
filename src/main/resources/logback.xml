@@ -239,6 +239,9 @@
         </root>
     </springProfile>
 
-    <logger name="com.plasticene.admin.dao" level="DEBUG" />
+    <logger name="com.plasticene.admin.system" level="DEBUG" />
+    <logger name="com.plasticene.admin.flow.demo.purchase.dao" level="DEBUG" />
+    <logger name="com.plasticene.boot.flow.core.impl.persistence.dao" level="DEBUG" />
+    <logger name="com.plasticene.boot.flow.business.fields.persistence.dao" level="DEBUG" />
 
 </configuration>
