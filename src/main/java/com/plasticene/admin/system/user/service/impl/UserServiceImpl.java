@@ -1,27 +1,30 @@
-
 package com.plasticene.admin.system.user.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.plasticene.admin.system.dept.service.DeptService;
+import com.plasticene.admin.system.role.model.vo.RoleVO;
+import com.plasticene.admin.system.role.service.RoleService;
+import com.plasticene.admin.system.user.dao.UserDAO;
 import com.plasticene.admin.system.user.dao.UserRoleDAO;
 import com.plasticene.admin.system.user.entity.User;
-import com.plasticene.admin.system.user.dao.UserDAO;
-import com.plasticene.admin.system.role.model.vo.RoleVO;
-import com.plasticene.admin.system.dept.service.DeptService;
-import com.plasticene.admin.system.role.service.RoleService;
-import com.plasticene.admin.system.user.service.UserRoleService;
-import com.plasticene.admin.system.user.service.UserService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.plasticene.admin.system.user.model.param.UserParam;
+import com.plasticene.admin.system.user.model.param.UserCreateParam;
+import com.plasticene.admin.system.user.model.param.UserPasswordResetParam;
+import com.plasticene.admin.system.user.model.param.UserUpdateParam;
 import com.plasticene.admin.system.user.model.query.UserQuery;
 import com.plasticene.admin.system.user.model.vo.UserVO;
-import cn.hutool.core.collection.CollUtil;
+import com.plasticene.admin.system.user.service.UserRoleService;
+import com.plasticene.admin.system.user.service.UserService;
+import com.plasticene.boot.common.exception.BizException;
+import com.plasticene.boot.common.pojo.PageResult;
 import com.plasticene.boot.common.user.LoginUser;
 import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
 import jakarta.annotation.Resource;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-import com.plasticene.boot.common.pojo.PageResult;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -51,18 +54,39 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public Long create(UserParam param) {
+    public Long create(UserCreateParam param) {
+        checkUsernameUnique(param.getUsername(), null);
         User user = PtcBeanUtils.copy(param, User.class);
         user.setOrgId(LoginUserHolder.get().getOrgId());
-        userDAO.insert(user);
+        try {
+            userDAO.insert(user);
+        } catch (DuplicateKeyException e) {
+            throw new BizException("用户名已存在");
+        }
         return user.getId();
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void update(UserParam param) {
-        User user = PtcBeanUtils.copy(param, User.class);
-        userDAO.updateById(user);
+    public void update(UserUpdateParam param) {
+        LoginUser loginUser = LoginUserHolder.get();
+        requireOrganizationUser(param.getId(), loginUser.getOrgId());
+        checkUsernameUnique(param.getUsername(), param.getId());
+        User user = new User();
+        user.setUsername(param.getUsername());
+        user.setNickname(param.getNickname());
+        user.setMobile(param.getMobile());
+        user.setEmail(param.getEmail());
+        user.setGender(param.getGender());
+        user.setStatus(param.getStatus());
+        user.setRemark(param.getRemark());
+        user.setDeptId(param.getDeptId());
+        try {
+            userDAO.update(user, new PtcLambdaQueryWrapper<User>()
+                    .eq(User::getId, param.getId()).eq(User::getOrgId, loginUser.getOrgId()));
+        } catch (DuplicateKeyException e) {
+            throw new BizException("用户名已存在");
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -131,11 +155,18 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void resetPassword(Long userId, String password) {
+    public void resetPassword(UserPasswordResetParam param) {
+        LoginUser loginUser = LoginUserHolder.get();
+        User operator = userDAO.selectById(loginUser.getId());
+        if (operator == null || !Objects.equals(operator.getIsAdmin(), 1)
+                || !Objects.equals(operator.getOrgId(), loginUser.getOrgId())) {
+            throw new BizException("仅管理员可以重置用户密码");
+        }
+        requireOrganizationUser(param.getId(), loginUser.getOrgId());
         User user = new User();
-        user.setId(userId);
-        user.setPassword(password);
-        userDAO.updateById(user);
+        user.setPassword(param.getPassword());
+        userDAO.update(user, new PtcLambdaQueryWrapper<User>()
+                .eq(User::getId, param.getId()).eq(User::getOrgId, loginUser.getOrgId()));
     }
 
     @Override
@@ -148,5 +179,22 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         return PtcBeanUtils.copyList(users, UserVO.class);
     }
 
+    private void checkUsernameUnique(String username, Long excludedId) {
+        PtcLambdaQueryWrapper<User> wrapper = new PtcLambdaQueryWrapper<>();
+        wrapper.eq(User::getUsername, username);
+        if (excludedId != null) {
+            wrapper.ne(User::getId, excludedId);
+        }
+        if (userDAO.selectCount(wrapper) > 0) {
+            throw new BizException("用户名已存在");
+        }
+    }
+
+    private void requireOrganizationUser(Long userId, Long orgId) {
+        User user = userDAO.selectById(userId);
+        if (user == null || orgId == null || !Objects.equals(user.getOrgId(), orgId)) {
+            throw new BizException("用户不存在或不属于当前组织");
+        }
+    }
 
 }

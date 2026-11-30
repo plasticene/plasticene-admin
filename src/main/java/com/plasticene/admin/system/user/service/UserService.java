@@ -1,11 +1,14 @@
 package com.plasticene.admin.system.user.service;
 
-import com.plasticene.admin.system.user.entity.User;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.plasticene.admin.system.user.model.param.UserParam;
+import com.plasticene.admin.system.user.entity.User;
+import com.plasticene.admin.system.user.model.param.UserCreateParam;
+import com.plasticene.admin.system.user.model.param.UserPasswordResetParam;
+import com.plasticene.admin.system.user.model.param.UserUpdateParam;
 import com.plasticene.admin.system.user.model.query.UserQuery;
 import com.plasticene.admin.system.user.model.vo.UserVO;
 import com.plasticene.boot.common.pojo.PageResult;
+
 import java.util.List;
 
 /**
@@ -23,13 +26,13 @@ public interface UserService extends IService<User> {
      * @param param 用户参数
      * @return id
      */
-    Long create(UserParam param);
+    Long create(UserCreateParam param);
 
     /**
      * 更新用户
      * @param param 用户参数
      */
-    void update(UserParam param);
+    void update(UserUpdateParam param);
 
     /**
      * 批量删除用户
@@ -67,10 +70,9 @@ public interface UserService extends IService<User> {
 
     /**
      * 重置密码
-     * @param userId 用户id
-     * @param password 密码
+     * @param param 用户ID及新密码
      */
-    void resetPassword(Long userId, String password);
+    void resetPassword(UserPasswordResetParam param);
 
     /**
      * 获取用户列表(用于下拉框)

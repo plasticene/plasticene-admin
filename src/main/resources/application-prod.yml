@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: 8
+      minimum-idle: 2
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST}
+      port: 6379
+      password: ${SPRING_DATA_REDIS_PASSWORD}
+      database: 0
+
+auth:
+  token-expire-time: 60
+  skip-urls: /auth/login
+
+ptc:
+  api:
+    log:
+      enable: false
+  flow:
+    http:
+      enabled: true
+    business-fields:
+      enabled: true
+    event:
+      enabled: true
+    timeout:
+      enabled: true
