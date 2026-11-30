@@ -34,6 +34,9 @@ public class Menu extends BaseDO {
     @TableField("name")
     private String name;
 
+    /** 菜单英文名称。 */
+    private String nameEn;
+
     /**
      * 父级id
      */

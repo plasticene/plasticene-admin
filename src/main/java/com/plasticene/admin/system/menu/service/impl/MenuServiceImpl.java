@@ -36,7 +36,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuDAO, Menu> implements MenuS
     @Transactional(rollbackFor = Exception.class)
     @Override
     public Long create(MenuParam param) {
-        Menu menu = PtcBeanUtils.copy(param, Menu.class);
+        Menu menu = toMenu(param);
         menuDAO.insert(menu);
         return menu.getId();
     }
@@ -44,7 +44,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuDAO, Menu> implements MenuS
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void update(MenuParam param) {
-        Menu menu = PtcBeanUtils.copy(param, Menu.class);
+        Menu menu = toMenu(param);
         menuDAO.updateById(menu);
     }
 
@@ -84,5 +84,11 @@ public class MenuServiceImpl extends ServiceImpl<MenuDAO, Menu> implements MenuS
                 MenuVO::setChildren);
     }
 
-
+    private Menu toMenu(MenuParam param) {
+        Menu menu = PtcBeanUtils.copy(param, Menu.class);
+        if (param.getNameEn() != null) {
+            menu.setNameEn(param.getNameEn().strip());
+        }
+        return menu;
+    }
 }

@@ -5,6 +5,7 @@ import com.plasticene.boot.web.core.validator.EnumValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
@@ -23,6 +24,9 @@ public class MenuParam {
     @Schema(description = "菜单名称")
     @NotBlank(message = "菜单名称不能为空")
     private String name;
+    @Schema(description = "菜单英文名称，可用空字符串清除")
+    @Size(max = 100, message = "菜单英文名称不能超过100个字符")
+    private String nameEn;
     @Schema(description = "父级id")
     private Long parentId;
     @Schema(description = "菜单类型 0：目录  1：菜单  2：按钮")

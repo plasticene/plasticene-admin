@@ -10,6 +10,7 @@
         <result column="create_time" property="createTime" />
         <result column="update_time" property="updateTime" />
         <result column="name" property="name" />
+        <result column="name_en" property="nameEn" />
         <result column="parent_id" property="parentId" />
         <result column="type" property="type" />
         <result column="path" property="path" />
@@ -26,7 +27,7 @@
         updater,
         create_time,
         update_time,
-        id, name, parent_id, type, path, icon, component, seq, enable, permission
+        id, name, name_en, parent_id, type, path, icon, component, seq, enable, permission
     </sql>
 
 </mapper>

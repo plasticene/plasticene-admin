@@ -20,6 +20,8 @@ public class MenuVO {
     private Long id;
     @Schema(description = "菜单名称")
     private String name;
+    @Schema(description = "菜单英文名称")
+    private String nameEn;
     @Schema(description = "父级id")
     private Long parentId;
     @Schema(description = "菜单类型 0：目录  1：菜单  2：按钮  ")
