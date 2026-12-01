@@ -15,13 +15,13 @@ spring:
       database: 0
 
 auth:
-  token-expire-time: 60
+  token-expire-time: 30
   skip-urls: /auth/login
 
 ptc:
   api:
     log:
-      enable: false
+      enable: true
   flow:
     http:
       enabled: true

@@ -32,7 +32,7 @@ public class AuthProperties {
     private boolean renew = true;
 
     /**
-     * 续期比例，默认是过期时间的0.5
+     * 续期比例，默认是过期时间的0.3
      */
-    private BigDecimal renewRate = BigDecimal.valueOf(0.5);
+    private BigDecimal renewRate = BigDecimal.valueOf(0.3);
 }

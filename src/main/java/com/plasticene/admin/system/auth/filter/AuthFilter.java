@@ -85,7 +85,7 @@ public class AuthFilter extends BaseFilter {
                     stringRedisTemplate.opsForValue().set(AuthConstant.LOGIN_TOKEN + token,
                             JSON.toJSONString(loginUser),
                             tokenExpireTime,
-                            TimeUnit.HOURS);
+                            TimeUnit.MINUTES);
                 }
             }
             filterChain.doFilter(request, response);

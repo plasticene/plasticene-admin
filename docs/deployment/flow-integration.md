@@ -45,7 +45,7 @@ FLOW 脚本快照来自基础库 `plasticene-flow/docs/sql/mysql/baseline/flow-s
 
 admin 默认开启 `ptc.flow.http.enabled`、`ptc.flow.business-fields.enabled` 和 `ptc.flow.event.enabled`。事件投递负责把采购审批终态回写到业务表，不能在需要该闭环时关闭。超时调度默认关闭，与此前普通示例服务一致；启用前核查节点规则及超时处理配置。审批业务字段开启后会在启动时检查扩展表，须先完成数据库准备。
 
-请求沿用 admin 的认证过滤器，采购服务从可信登录上下文获取用户和组织。`flow.provider.FlowOrganizationProviderImpl` 通过本地系统设置服务按 orgId 查询组织数据，不依赖 HTTP 请求上下文；`flow.config.FlowAuthorizationConfiguration` 提供同组织授权，管理操作只允许管理员，业务操作继续由引擎检查实例可见性及任务办理权限。
+请求沿用 admin 的认证过滤器，采购服务从可信登录上下文获取用户和组织。`flow.provider.FlowOrganizationProviderImpl` 通过本地系统设置服务按 orgId 查询组织数据，无需 HTTP 请求上下文。`flow.config.FlowAuthorizationConfiguration` 允许普通账号在本组织内查看审批概览并体验流程功能，模型、表单和分类的删除只允许管理员。引擎继续按业务入口检查实例可见性和任务办理权限。
 
 前端开发只启动 admin 和 `pnpm dev:antd`。生产反向代理将 `/api/**` 转发到 admin，保留 `/api` 上下文路径，无需再配置 8886 流程服务。
 

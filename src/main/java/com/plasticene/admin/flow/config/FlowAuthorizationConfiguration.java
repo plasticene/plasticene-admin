@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration(proxyBeanMethods = false)
 public class FlowAuthorizationConfiguration {
-    /** 提供同组织内的流程权限策略，管理操作仅允许管理员执行。 */
+    /** 提供同组织内的流程权限策略，模型、表单和分类的删除仅允许管理员执行。 */
     @Bean
     public FlowAuthorizationPolicy flowAuthorizationPolicy() {
         return (actor, action, resource) -> {
@@ -20,9 +20,13 @@ public class FlowAuthorizationConfiguration {
                 return false;
             }
             return switch (action) {
-                case INSTANCE_START, INSTANCE_READ, INSTANCE_CANCEL,
+                case MODEL_CREATE, MODEL_UPDATE, MODEL_READ, MODEL_PUBLISH, MODEL_ENABLE,
+                     FORM_CREATE, FORM_UPDATE, FORM_READ,
+                     CATEGORY_CREATE, CATEGORY_UPDATE, CATEGORY_SORT, CATEGORY_READ,
+                     INSTANCE_START, INSTANCE_READ, INSTANCE_CANCEL, INSTANCE_READ_ORG,
                      TASK_APPROVE, TASK_REJECT, TASK_SAVE_FORM, TASK_ADD_SIGN,
-                     TASK_TRANSFER, TASK_RETURN, TASK_WITHDRAW, CATEGORY_READ -> true;
+                     TASK_TRANSFER, TASK_RETURN, TASK_WITHDRAW,
+                     DASHBOARD_READ, EVENT_READ, EVENT_RETRY -> true;
                 default -> Objects.equals(actor.getIsAdmin(), 1);
             };
         };

@@ -52,7 +52,7 @@ public class AuthServiceImpl implements AuthService {
         loginUser.setAccessToken(token);
         loginUser.setExpireTime(LocalDateTime.now().plusMinutes(authProperties.getTokenExpireTime()));
         stringRedisTemplate.opsForValue().set(AuthConstant.LOGIN_TOKEN + token, JSON.toJSONString(loginUser),
-                authProperties.getTokenExpireTime(), TimeUnit.HOURS);
+                authProperties.getTokenExpireTime(), TimeUnit.MINUTES);
         return PtcBeanUtils.copy(loginUser, LoginVO.class);
     }
 

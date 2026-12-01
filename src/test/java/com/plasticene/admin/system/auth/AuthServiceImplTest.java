@@ -61,7 +61,7 @@ class AuthServiceImplTest {
         authService.login("admin", "password");
 
         ArgumentCaptor<String> jsonCaptor = ArgumentCaptor.forClass(String.class);
-        verify(valueOperations).set(anyString(), jsonCaptor.capture(), eq(120L), eq(TimeUnit.HOURS));
+        verify(valueOperations).set(anyString(), jsonCaptor.capture(), eq(120L), eq(TimeUnit.MINUTES));
         LoginUser loginUser = JSON.parseObject(jsonCaptor.getValue(), LoginUser.class);
         assertEquals(List.of(2L, 5L), loginUser.getRoleIds());
     }
