@@ -11,7 +11,6 @@ import com.plasticene.admin.system.user.model.query.UserRoleQuery;
 import com.plasticene.admin.system.user.model.vo.UserRoleVO;
 import cn.hutool.core.collection.CollUtil;
 import com.plasticene.boot.common.user.LoginUser;
-import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.common.utils.PtcBeanUtils;
 import com.plasticene.boot.mybatis.core.query.PtcLambdaQueryWrapper;
 import jakarta.annotation.Resource;
@@ -36,13 +35,15 @@ import java.util.stream.Collectors;
 public class UserRoleServiceImpl extends ServiceImpl<UserRoleDAO, UserRole> implements UserRoleService {
     @Resource
     private UserRoleDAO userRoleDAO;
+    @Resource
+    private UserManagementAccess userManagementAccess;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void create(UserRoleParam param) {
+        LoginUser loginUser = userManagementAccess.requireSuperAdmin();
         Long userId = param.getUserId();
         List<Long> roleIds = param.getRoleIds();
-        LoginUser loginUser = LoginUserHolder.get();
         PtcLambdaQueryWrapper<UserRole> queryWrapper = new PtcLambdaQueryWrapper<>();
         queryWrapper.eq(UserRole::getUserId, userId);
         userRoleDAO.delete(queryWrapper);

@@ -1,5 +1,6 @@
 package com.plasticene.admin.system.user.model.vo;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.plasticene.admin.system.menu.model.vo.MenuVO;
 import com.plasticene.admin.system.role.model.vo.RoleVO;
 
@@ -48,4 +49,7 @@ public class UserVO {
     private List<Long> roleIds;
     @Schema(description = "角色名称")
     private List<String> roleNames;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Schema(description = "当前登录账号是否可以管理用户，仅在获取当前用户信息时返回")
+    private Boolean canManageUsers;
 }

@@ -51,6 +51,8 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     private DeptService deptService;
     @Resource
     private RoleService roleService;
+    @Resource
+    private UserManagementAccess userManagementAccess;
 
     /**
      * 校验用户名唯一性并创建用户。
@@ -58,9 +60,10 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     @Transactional(rollbackFor = Exception.class)
     @Override
     public Long create(UserCreateParam param) {
+        LoginUser loginUser = userManagementAccess.requireSuperAdmin();
         checkUsernameUnique(param.getUsername(), null);
         User user = PtcBeanUtils.copy(param, User.class);
-        user.setOrgId(LoginUserHolder.get().getOrgId());
+        user.setOrgId(loginUser.getOrgId());
         try {
             userDAO.insert(user);
         } catch (DuplicateKeyException e) {
@@ -75,7 +78,7 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void update(UserUpdateParam param) {
-        LoginUser loginUser = LoginUserHolder.get();
+        LoginUser loginUser = userManagementAccess.requireSuperAdmin();
         requireOrganizationUser(param.getId(), loginUser.getOrgId());
         checkUsernameUnique(param.getUsername(), param.getId());
         User user = new User();
@@ -98,6 +101,7 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void delete(List<Long> idList) {
+        userManagementAccess.requireSuperAdmin();
         if (CollUtil.isEmpty(idList)) {
             return;
         }
@@ -152,6 +156,7 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         Long userId = loginUser.getId();
         User user = userDAO.selectById(userId);
         UserVO vo = PtcBeanUtils.copy(user, UserVO.class);
+        vo.setCanManageUsers(userManagementAccess.canManageUsers(loginUser, user));
         List<RoleVO> roles = userRoleDAO.listRolesByUserId(userId);
         vo.setRoles(roles);
         vo.setRoleIds(roles.stream().map(RoleVO::getId).toList());
@@ -165,12 +170,7 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void resetPassword(UserPasswordResetParam param) {
-        LoginUser loginUser = LoginUserHolder.get();
-        User operator = userDAO.selectById(loginUser.getId());
-        if (operator == null || !Objects.equals(operator.getIsAdmin(), 1)
-                || !Objects.equals(operator.getOrgId(), loginUser.getOrgId())) {
-            throw BizException.localized("admin.user.passwordResetForbidden", "仅管理员可以重置用户密码");
-        }
+        LoginUser loginUser = userManagementAccess.requireSuperAdmin();
         requireOrganizationUser(param.getId(), loginUser.getOrgId());
         User user = new User();
         user.setPassword(param.getPassword());
