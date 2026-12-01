@@ -17,7 +17,7 @@ import lombok.EqualsAndHashCode;
 @Schema(description = "修改用户资料参数")
 public class UserUpdateParam extends UserParam {
     @Schema(description = "用户ID")
-    @NotNull(message = "用户ID不能为空")
-    @Positive(message = "用户ID必须为正数")
+    @NotNull(message = "{admin.validation.userIdUppercaseRequired}")
+    @Positive(message = "{admin.validation.positiveUserId}")
     private Long id;
 }

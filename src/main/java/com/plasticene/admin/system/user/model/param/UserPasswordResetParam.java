@@ -19,15 +19,15 @@ import lombok.ToString;
 @Schema(description = "管理员重置用户密码参数")
 public class UserPasswordResetParam {
     @Schema(description = "用户ID")
-    @NotNull(message = "用户ID不能为空")
-    @Positive(message = "用户ID必须为正数")
+    @NotNull(message = "{admin.validation.userIdUppercaseRequired}")
+    @Positive(message = "{admin.validation.positiveUserId}")
     private Long id;
 
     @Schema(description = "密码", accessMode = Schema.AccessMode.WRITE_ONLY)
-    @NotBlank(message = "密码不能为空")
-    @Size(min = 8, max = 32, message = "密码长度必须为8～32位")
+    @NotBlank(message = "{admin.validation.passwordRequired}")
+    @Size(min = 8, max = 32, message = "{admin.validation.passwordLength}")
     @Pattern(regexp = "(?=.*[A-Za-z])(?=.*[0-9])[^\\s\\p{Z}]{8,32}",
-            message = "密码须为8～32位，包含字母和数字，且不能包含空白字符")
+            message = "{admin.validation.passwordFormat}")
     @ToString.Exclude
     private String password;
 }

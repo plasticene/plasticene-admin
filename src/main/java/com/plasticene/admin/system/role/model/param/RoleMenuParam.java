@@ -19,9 +19,9 @@ import java.util.List;
 @Schema(description = "角色菜单")
 public class RoleMenuParam {
     @Schema(description = "角色id")
-    @NotNull(message = "角色id不能为空")
+    @NotNull(message = "{admin.validation.roleIdRequired}")
     private Long roleId;
     @Schema(description = "菜单id")
-    @NotEmpty(message = "菜单id不能为空")
+    @NotEmpty(message = "{admin.validation.menuIdRequired}")
     private List<Long> menuIds;
 }

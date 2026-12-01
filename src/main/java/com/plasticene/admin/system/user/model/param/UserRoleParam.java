@@ -19,9 +19,9 @@ import java.util.List;
 @Schema(description = "用户角色")
 public class UserRoleParam {
     @Schema(description = "用户id")
-    @NotNull(message = "用户id不能为空")
+    @NotNull(message = "{admin.validation.userIdRequired}")
     private Long userId;
     @Schema(description = "角色id")
-    @NotEmpty(message = "角色id不能为空")
+    @NotEmpty(message = "{admin.validation.roleIdRequired}")
     private List<Long> roleIds;
 }

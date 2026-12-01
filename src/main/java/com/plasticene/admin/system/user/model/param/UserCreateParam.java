@@ -19,10 +19,10 @@ import lombok.ToString;
 @Schema(description = "创建用户参数")
 public class UserCreateParam extends UserParam {
     @Schema(description = "密码", accessMode = Schema.AccessMode.WRITE_ONLY)
-    @NotBlank(message = "密码不能为空")
-    @Size(min = 8, max = 32, message = "密码长度必须为8～32位")
+    @NotBlank(message = "{admin.validation.passwordRequired}")
+    @Size(min = 8, max = 32, message = "{admin.validation.passwordLength}")
     @Pattern(regexp = "(?=.*[A-Za-z])(?=.*[0-9])[^\\s\\p{Z}]{8,32}",
-            message = "密码须为8～32位，包含字母和数字，且不能包含空白字符")
+            message = "{admin.validation.passwordFormat}")
     @ToString.Exclude
     private String password;
 }

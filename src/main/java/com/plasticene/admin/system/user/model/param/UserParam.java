@@ -19,23 +19,23 @@ import lombok.Data;
 @Schema(description = "用户")
 public class UserParam {
     @Schema(description = "用户名")
-    @NotBlank(message = "用户名不能为空")
-    @Size(min = 6, max = 32, message = "用户名长度必须为6～32位")
-    @Pattern(regexp = "[A-Za-z][A-Za-z0-9_]*", message = "用户名须以字母开头，仅允许字母、数字、下划线")
+    @NotBlank(message = "{admin.validation.usernameRequired}")
+    @Size(min = 6, max = 32, message = "{admin.validation.usernameLength}")
+    @Pattern(regexp = "[A-Za-z][A-Za-z0-9_]*", message = "{admin.validation.usernameFormat}")
     private String username;
     @Schema(description = "昵称")
-    @NotBlank(message = "昵称不能为空")
-    @Size(max = 32, message = "昵称不能超过32个字符")
+    @NotBlank(message = "{admin.validation.nicknameRequired}")
+    @Size(max = 32, message = "{admin.validation.nicknameLength}")
     private String nickname;
     @Schema(description = "手机号")
-    @NotBlank(message = "手机号不能为空")
-    @Pattern(regexp = "1[3-9][0-9]{9}", message = "请输入有效的中国大陆11位手机号")
+    @NotBlank(message = "{admin.validation.phoneRequired}")
+    @Pattern(regexp = "1[3-9][0-9]{9}", message = "{admin.validation.phoneFormat}")
     private String mobile;
     @Schema(description = "邮箱")
-    @NotBlank(message = "邮箱不能为空")
-    @Size(max = 50, message = "邮箱不能超过50个字符")
-    @Email(message = "请输入有效的邮箱地址")
-    @Pattern(regexp = "[A-Za-z0-9_'+-]+(?:\\.[A-Za-z0-9_'+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}", message = "请输入有效的邮箱地址")
+    @NotBlank(message = "{admin.validation.emailRequired}")
+    @Size(max = 50, message = "{admin.validation.emailLength}")
+    @Email(message = "{admin.validation.emailFormat}")
+    @Pattern(regexp = "[A-Za-z0-9_'+-]+(?:\\.[A-Za-z0-9_'+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}", message = "{admin.validation.emailFormat}")
     private String email;
     @Schema(description = "性别 0：男  1：女")
     private Integer gender;

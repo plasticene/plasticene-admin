@@ -6,6 +6,7 @@ import com.plasticene.admin.system.auth.constant.AuthConstant;
 import com.plasticene.admin.system.auth.properties.AuthProperties;
 import com.plasticene.boot.common.enums.ResponseCodeEnum;
 import com.plasticene.boot.common.pojo.ResponseVO;
+import com.plasticene.boot.web.core.i18n.ResponseMessageLocalizer;
 import com.plasticene.boot.common.user.LoginUser;
 import com.plasticene.boot.common.user.LoginUserHolder;
 import com.plasticene.boot.web.core.filter.BaseFilter;
@@ -37,6 +38,8 @@ public class AuthFilter extends BaseFilter {
     private StringRedisTemplate stringRedisTemplate;
     @Resource
     private AuthProperties authProperties;
+    @Resource
+    private ResponseMessageLocalizer messageLocalizer;
 
     private static final String TOKEN_KEY = "accessToken";
 
@@ -46,6 +49,9 @@ public class AuthFilter extends BaseFilter {
     }
 
 
+    /**
+     * 恢复登录用户上下文并处理未认证请求，在请求结束后清理上下文。
+     */
     @Override
     protected void doFilterInternal(@NotNull HttpServletRequest request,
                                     @NotNull HttpServletResponse response,
@@ -55,13 +61,13 @@ public class AuthFilter extends BaseFilter {
             // 2.获取token
             String token = getRequestToken(request);
             if (StrUtil.isBlank(token)) {
-                unauthorized(response);
+                unauthorized(request, response);
                 return;
             }
             // 3.获取登录用户信息
             String userInfo = stringRedisTemplate.opsForValue().get(AuthConstant.LOGIN_TOKEN + token);
             if (StrUtil.isBlank(userInfo)) {
-                unauthorized(response);
+                unauthorized(request, response);
                 return;
             }
             // 4.设置登录用户信息上下文
@@ -114,11 +120,15 @@ public class AuthFilter extends BaseFilter {
         return token;
     }
 
-    void unauthorized(HttpServletResponse response) throws IOException {
+    /**
+     * 按请求语言写出未登录响应。
+     */
+    void unauthorized(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("application/json;charset=UTF-8");
         response.setStatus(ResponseCodeEnum.UNAUTHORIZED.getCode());
-        response.getWriter().write(JSON.toJSONString(ResponseVO.failure(ResponseCodeEnum.UNAUTHORIZED.getCode(),
-                ResponseCodeEnum.UNAUTHORIZED.getMsg())));
+        // 过滤器先于 MVC 执行，直接从当前请求解析语言。
+        response.getWriter().write(JSON.toJSONString(
+                messageLocalizer.localize(ResponseVO.failure(ResponseCodeEnum.UNAUTHORIZED), request)));
     }
 
 }

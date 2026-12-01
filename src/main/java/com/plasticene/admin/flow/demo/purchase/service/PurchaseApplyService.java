@@ -48,7 +48,7 @@ public class PurchaseApplyService {
         mapper.insertIfAbsent(param, actor.getOrgId(), actor.getId());
         PurchaseApply saved = mapper.lockByRequest(actor.getOrgId(), param.getRequestNo());
         if (saved == null || !Objects.equals(saved.getCreatedBy(), actor.getId())) {
-            throw new BizException("无权使用该采购申请请求标识");
+            throw BizException.localized("admin.purchase.requestForbidden", "无权使用该采购申请请求标识");
         }
         if (saved.getInstanceId() != null) {
             return PurchaseApplyVO.from(saved);
@@ -62,7 +62,7 @@ public class PurchaseApplyService {
         var detail = queries.getInstance(instanceId, null, actor);
         if (detail == null || detail.getInstance() == null
                 || !CATEGORY.equals(detail.getInstance().getCategory())) {
-            throw new BizException("采购审批模型须使用 purchase 分类，请调整模型并重新发布");
+            throw BizException.localized("admin.purchase.invalidCategory", "采购审批模型须使用 purchase 分类，请调整模型并重新发布");
         }
         mapper.bindInstance(actor.getOrgId(), saved.getId(), instanceId);
         saved.setInstanceId(instanceId);
@@ -73,11 +73,11 @@ public class PurchaseApplyService {
     public PageResult<PurchaseApplyVO> page(PageQuery query, LoginUser actor) {
         requireActor(actor);
         if (query == null || !validator.validate(query).isEmpty()) {
-            throw new BizException("采购申请分页参数不正确");
+            throw BizException.localized("admin.purchase.invalidPagination", "采购申请分页参数不正确");
         }
         long offset = (long) (query.getPageNo() - 1) * query.getPageSize();
         if (offset > Integer.MAX_VALUE) {
-            throw new BizException("页码超出范围");
+            throw BizException.localized("admin.purchase.pageOutOfRange", "页码超出范围");
         }
         PageResult<PurchaseApply> result = mapper.page(query, actor.getOrgId(), actor.getId());
         var list = result.getList().stream().map(PurchaseApplyVO::from).toList();
@@ -89,21 +89,27 @@ public class PurchaseApplyService {
         requireActor(actor);
         PurchaseApply saved = mapper.find(actor.getOrgId(), id, false);
         if (saved == null || saved.getInstanceId() == null) {
-            throw new BizException("采购申请不存在");
+            throw BizException.localized("admin.purchase.notFound", "采购申请不存在");
         }
         queries.getInstance(saved.getInstanceId(), null, actor);
         return PurchaseApplyVO.from(saved);
     }
 
+    /**
+     * 校验采购申请操作者具有可信的用户和组织身份。
+     */
     private void requireActor(LoginUser actor) {
         if (actor == null || actor.getId() == null || actor.getOrgId() == null) {
-            throw new BizException("缺少可信登录身份");
+            throw BizException.localized("admin.purchase.identityRequired", "缺少可信登录身份");
         }
     }
 
+    /**
+     * 校验采购申请参数，并汇总字段错误。
+     */
     private void validate(PurchaseApplyParam param) {
         if (param == null) {
-            throw new BizException("采购申请不能为空");
+            throw BizException.localized("admin.purchase.requestRequired", "采购申请不能为空");
         }
         var violations = validator.validate(param);
         if (!violations.isEmpty()) {

@@ -13,11 +13,11 @@ import lombok.Data;
 @Schema(description = "登录参数")
 public class LoginParam {
     @Schema(description = "用户名")
-    @NotBlank(message = "用户名不能为空")
-    @Size(min = 4, max = 16, message = "用户名长度在4-16位")
+    @NotBlank(message = "{admin.validation.usernameRequired}")
+    @Size(min = 4, max = 16, message = "{admin.validation.loginUsernameLength}")
     private String username;
     @Schema(description = "密码")
-    @NotBlank(message = "密码不能为空")
-    @Size(min = 4, max = 16, message = "密码长度在4-16位")
+    @NotBlank(message = "{admin.validation.passwordRequired}")
+    @Size(min = 4, max = 16, message = "{admin.validation.loginPasswordLength}")
     private String password;
 }

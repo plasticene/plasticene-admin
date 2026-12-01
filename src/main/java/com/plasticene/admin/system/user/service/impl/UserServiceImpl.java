@@ -52,6 +52,9 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     @Resource
     private RoleService roleService;
 
+    /**
+     * 校验用户名唯一性并创建用户。
+     */
     @Transactional(rollbackFor = Exception.class)
     @Override
     public Long create(UserCreateParam param) {
@@ -61,11 +64,14 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         try {
             userDAO.insert(user);
         } catch (DuplicateKeyException e) {
-            throw new BizException("用户名已存在");
+            throw BizException.localized("admin.user.duplicateUsername", "用户名已存在");
         }
         return user.getId();
     }
 
+    /**
+     * 校验用户归属和用户名唯一性后更新用户资料。
+     */
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void update(UserUpdateParam param) {
@@ -85,7 +91,7 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
             userDAO.update(user, new PtcLambdaQueryWrapper<User>()
                     .eq(User::getId, param.getId()).eq(User::getOrgId, loginUser.getOrgId()));
         } catch (DuplicateKeyException e) {
-            throw new BizException("用户名已存在");
+            throw BizException.localized("admin.user.duplicateUsername", "用户名已存在");
         }
     }
 
@@ -153,6 +159,9 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         return vo;
     }
 
+    /**
+     * 校验管理员权限和目标用户归属后重置密码。
+     */
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void resetPassword(UserPasswordResetParam param) {
@@ -160,7 +169,7 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         User operator = userDAO.selectById(loginUser.getId());
         if (operator == null || !Objects.equals(operator.getIsAdmin(), 1)
                 || !Objects.equals(operator.getOrgId(), loginUser.getOrgId())) {
-            throw new BizException("仅管理员可以重置用户密码");
+            throw BizException.localized("admin.user.passwordResetForbidden", "仅管理员可以重置用户密码");
         }
         requireOrganizationUser(param.getId(), loginUser.getOrgId());
         User user = new User();
@@ -179,6 +188,9 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         return PtcBeanUtils.copyList(users, UserVO.class);
     }
 
+    /**
+     * 检查用户名是否已被其他用户使用，编辑时排除当前用户。
+     */
     private void checkUsernameUnique(String username, Long excludedId) {
         PtcLambdaQueryWrapper<User> wrapper = new PtcLambdaQueryWrapper<>();
         wrapper.eq(User::getUsername, username);
@@ -186,14 +198,17 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
             wrapper.ne(User::getId, excludedId);
         }
         if (userDAO.selectCount(wrapper) > 0) {
-            throw new BizException("用户名已存在");
+            throw BizException.localized("admin.user.duplicateUsername", "用户名已存在");
         }
     }
 
+    /**
+     * 校验目标用户存在且属于指定组织。
+     */
     private void requireOrganizationUser(Long userId, Long orgId) {
         User user = userDAO.selectById(userId);
         if (user == null || orgId == null || !Objects.equals(user.getOrgId(), orgId)) {
-            throw new BizException("用户不存在或不属于当前组织");
+            throw BizException.localized("admin.user.notFoundInOrganization", "用户不存在或不属于当前组织");
         }
     }
 

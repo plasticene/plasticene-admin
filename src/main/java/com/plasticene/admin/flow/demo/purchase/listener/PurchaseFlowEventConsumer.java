@@ -54,18 +54,18 @@ public class PurchaseFlowEventConsumer implements FlowEventConsumer {
         }
         if (!Objects.equals(target, instance.status()) || instance.businessId() == null
                 || !instance.businessId().matches("purchase:[1-9][0-9]*")) {
-            throw new BizException("采购流程事件的状态或业务标识不正确");
+            throw BizException.localized("admin.purchase.invalidEvent", "采购流程事件的状态或业务标识不正确");
         }
         Long id = Long.valueOf(instance.businessId().substring(PurchaseApplyService.BUSINESS_PREFIX.length()));
         PurchaseApply apply = mapper.find(instance.orgId(), id, true);
         if (apply == null || !Objects.equals(apply.getInstanceId(), instance.instanceId())) {
-            throw new BizException("采购流程事件与业务单据不匹配");
+            throw BizException.localized("admin.purchase.eventMismatch", "采购流程事件与业务单据不匹配");
         }
         if (!Objects.equals(apply.getStatus(), FlowInstanceStatusEnum.RUNNING.getCode())) {
             return;
         }
         if (mapper.finish(instance.orgId(), id, instance.instanceId(), target) != 1) {
-            throw new BizException("采购申请状态更新失败");
+            throw BizException.localized("admin.purchase.updateFailed", "采购申请状态更新失败");
         }
         if (Objects.equals(target, FlowInstanceStatusEnum.APPROVE.getCode())) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {

@@ -22,15 +22,15 @@ public class MenuParam {
     @Schema(description = "主键")
     private Long id;
     @Schema(description = "菜单名称")
-    @NotBlank(message = "菜单名称不能为空")
+    @NotBlank(message = "{admin.validation.menuNameRequired}")
     private String name;
     @Schema(description = "菜单英文名称，可用空字符串清除")
-    @Size(max = 100, message = "菜单英文名称不能超过100个字符")
+    @Size(max = 100, message = "{admin.validation.menuEnglishNameLength}")
     private String nameEn;
     @Schema(description = "父级id")
     private Long parentId;
     @Schema(description = "菜单类型 0：目录  1：菜单  2：按钮")
-    @NotNull(message = "菜单类型不能为空")
+    @NotNull(message = "{admin.validation.menuTypeRequired}")
     @EnumValue(linkEnum = MenuTypeEnum.class)
     private Integer type;
     @Schema(description = "菜单路径")

@@ -37,11 +37,14 @@ public class AuthServiceImpl implements AuthService {
     private AuthProperties authProperties;
 
 
+    /**
+     * 验证用户名和密码，为通过认证的用户签发登录令牌。
+     */
     @Override
     public LoginVO login(String username, String password) {
         User user = userService.getUserByUsername(username);
         if (Objects.isNull(user) || !Objects.equals(password, user.getPassword())) {
-            throw new BizException("用户名或者密码错误");
+            throw BizException.localized("admin.auth.invalidCredentials", "用户名或者密码错误");
         }
         String token = UUID.randomUUID().toString().replace("-", "");
         LoginUser loginUser = PtcBeanUtils.copy(user, LoginUser.class);
