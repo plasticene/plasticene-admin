@@ -1,6 +1,7 @@
 package com.plasticene.admin.system.user.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.plasticene.admin.system.dept.service.DeptService;
 import com.plasticene.admin.system.role.model.vo.RoleVO;
@@ -26,6 +27,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -62,6 +64,9 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     public Long create(UserCreateParam param) {
         LoginUser loginUser = userManagementAccess.requireSuperAdmin();
         checkUsernameUnique(param.getUsername(), null);
+        if (param.getLeader() != null) {
+            requireActiveLeader(userDAO.selectById(param.getLeader()), loginUser.getOrgId());
+        }
         User user = PtcBeanUtils.copy(param, User.class);
         user.setOrgId(loginUser.getOrgId());
         try {
@@ -80,6 +85,9 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
     public void update(UserUpdateParam param) {
         LoginUser loginUser = userManagementAccess.requireSuperAdmin();
         requireOrganizationUser(param.getId(), loginUser.getOrgId());
+        if (param.isLeaderSpecified() && param.getLeader() != null) {
+            checkDirectLeader(param.getId(), param.getLeader(), loginUser.getOrgId());
+        }
         checkUsernameUnique(param.getUsername(), param.getId());
         User user = new User();
         user.setUsername(param.getUsername());
@@ -91,8 +99,10 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         user.setRemark(param.getRemark());
         user.setDeptId(param.getDeptId());
         try {
-            userDAO.update(user, new PtcLambdaQueryWrapper<User>()
-                    .eq(User::getId, param.getId()).eq(User::getOrgId, loginUser.getOrgId()));
+            userDAO.update(user, Wrappers.<User>lambdaUpdate()
+                    .eq(User::getId, param.getId())
+                    .eq(User::getOrgId, loginUser.getOrgId())
+                    .set(param.isLeaderSpecified(), User::getLeader, param.getLeader()));
         } catch (DuplicateKeyException e) {
             throw BizException.localized("admin.user.duplicateUsername", "用户名已存在");
         }
@@ -123,7 +133,12 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         Map<Long, List<Long>> userRoleMap = userRoleService.getUserRoleMap(userIds);
         Map<Long, String> deptNameMap = deptService.getDeptNameMap();
         Map<Long, String> roleNameMap = roleService.getRoleNameMap();
+        Map<Long, String> leaderNames = userDAO.getNicknameMap(LoginUserHolder.get().getOrgId(),
+                voList.stream().map(UserVO::getLeader).toList());
         voList.forEach(vo -> {
+            if (vo.getLeader() != null) {
+                vo.setLeaderName(leaderNames.get(vo.getLeader()));
+            }
             vo.setRoleIds(userRoleMap.get(vo.getId()));
             if (CollUtil.isNotEmpty(vo.getRoleIds())) {
                 List<String> roleNames = vo.getRoleIds().stream()
@@ -186,6 +201,32 @@ public class UserServiceImpl extends ServiceImpl<UserDAO, User> implements UserS
         queryWrapper.orderByDesc(User::getId);
         List<User> users = userDAO.selectList(queryWrapper);
         return PtcBeanUtils.copyList(users, UserVO.class);
+    }
+
+    private void checkDirectLeader(Long userId, Long leaderId, Long orgId) {
+        // 在同一组织内串行校验并写入上级关系，防止并发编辑形成环。
+        Map<Long, User> organizationUsers = userDAO.selectList(Wrappers.<User>lambdaQuery()
+                        .select(User::getId, User::getOrgId, User::getLeader, User::getStatus)
+                        .eq(User::getOrgId, orgId)
+                        .orderByAsc(User::getId)
+                        .last("FOR UPDATE"))
+                .stream().collect(Collectors.toMap(User::getId, user -> user));
+        requireActiveLeader(organizationUsers.get(leaderId), orgId);
+
+        HashSet<Long> visited = new HashSet<>();
+        visited.add(userId);
+        for (User leader = organizationUsers.get(leaderId); leader != null;
+             leader = organizationUsers.get(leader.getLeader())) {
+            if (!visited.add(leader.getId())) {
+                throw BizException.localized("admin.user.leaderCycle", "直属上级不能是本人或形成循环汇报关系");
+            }
+        }
+    }
+
+    private void requireActiveLeader(User leader, Long orgId) {
+        if (leader == null || !Objects.equals(leader.getOrgId(), orgId) || !Objects.equals(leader.getStatus(), 1)) {
+            throw BizException.localized("admin.user.invalidLeader", "直属上级必须是当前组织的启用员工");
+        }
     }
 
     /**

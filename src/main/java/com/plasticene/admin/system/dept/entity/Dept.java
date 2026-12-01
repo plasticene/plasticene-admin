@@ -47,6 +47,12 @@ public class Dept extends BaseDO {
     private Long parentId;
 
     /**
+     * 部门负责人用户 ID
+     */
+    @TableField("leader")
+    private Long leader;
+
+    /**
      * 状态 0：关闭  1：启用
      */
     @TableField("status")

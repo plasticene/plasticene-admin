@@ -83,6 +83,12 @@ public class User extends BaseDO {
     private Long deptId;
 
     /**
+     * 直属上级用户 ID
+     */
+    @TableField("leader")
+    private Long leader;
+
+    /**
      * 团队id
      */
     @TableField("team_id")

@@ -24,6 +24,10 @@ public class DeptVO {
     private String name;
     @Schema(description = "父级部门id")
     private Long parentId;
+    @Schema(description = "部门负责人用户 ID")
+    private Long leader;
+    @Schema(description = "部门负责人昵称")
+    private String leaderName;
     @Schema(description = "状态 0：关闭  1：启用")
     private Integer status;
     @Schema(description = "备注")

@@ -43,6 +43,10 @@ public class UserVO {
     private String remark;
     @Schema(description = "部门id")
     private Long deptId;
+    @Schema(description = "直属上级用户 ID")
+    private Long leader;
+    @Schema(description = "直属上级昵称")
+    private String leaderName;
     @Schema(description = "部门名称")
     private String deptName;
     @Schema(description = "角色id")

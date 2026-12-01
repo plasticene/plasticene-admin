@@ -1,5 +1,7 @@
 package com.plasticene.admin.system.dept.model.param;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -24,4 +26,16 @@ public class DeptParam {
     private Integer status;
     @Schema(description = "备注")
     private String remark;
+    @Schema(description = "部门负责人用户 ID，更新时传 null 清空，省略时保留原值")
+    private Long leader;
+    @JsonIgnore
+    @Schema(hidden = true)
+    private boolean leaderSpecified;
+
+    /** 记录请求是否显式提交负责人字段。 */
+    @JsonSetter("leader")
+    public void setLeader(Long leader) {
+        this.leader = leader;
+        this.leaderSpecified = true;
+    }
 }

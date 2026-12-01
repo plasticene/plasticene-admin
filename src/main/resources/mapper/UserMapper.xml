@@ -17,6 +17,7 @@
         <result column="email" property="email" />
         <result column="gender" property="gender" />
         <result column="status" property="status" />
+        <result column="leader" property="leader" />
     </resultMap>
 
     <!-- 通用查询结果列 -->
@@ -25,7 +26,7 @@
         updater,
         create_time,
         update_time,
-        id, org_id, username, password, nickname, mobile, email, gender, status
+        id, org_id, username, password, nickname, mobile, email, gender, status, leader
     </sql>
 
 </mapper>

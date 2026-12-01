@@ -10,6 +10,7 @@ CREATE TABLE `dept` (
                         `org_id` bigint NOT NULL COMMENT '公司id',
                         `name` varchar(50) NOT NULL COMMENT '部门名称',
                         `parent_id` bigint NOT NULL DEFAULT '0' COMMENT '父级部门id',
+                        `leader` bigint DEFAULT NULL COMMENT '部门负责人用户 ID',
                         `status` tinyint NOT NULL DEFAULT '1' COMMENT '状态 0：关闭  1：启用',
                         `remark` varchar(100) DEFAULT NULL COMMENT '备注',
                         `creator` bigint DEFAULT NULL COMMENT '创建人',
@@ -454,10 +455,12 @@ CREATE TABLE `user` (
                         `create_time` datetime DEFAULT NULL COMMENT '创建时间',
                         `update_time` datetime DEFAULT NULL COMMENT '更新时间',
                         `dept_id` bigint NOT NULL DEFAULT '0' COMMENT '部门id',
+                        `leader` bigint DEFAULT NULL COMMENT '直属上级用户 ID',
                         `team_id` bigint NOT NULL DEFAULT '0' COMMENT '团队id',
                         `is_admin` tinyint NOT NULL DEFAULT '0' COMMENT '是否超管  0：否  1：是',
                         `remark` varchar(200) DEFAULT NULL COMMENT '备注',
-                        PRIMARY KEY (`id`)
+                        PRIMARY KEY (`id`),
+                        KEY `idx_user_org_id` (`org_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='用户';
 
 INSERT INTO `user` (`id`, `org_id`, `username`, `password`, `nickname`, `mobile`, `email`, `gender`, `status`, `creator`, `updater`, `create_time`, `update_time`, `dept_id`, `team_id`, `is_admin`, `remark`) VALUES

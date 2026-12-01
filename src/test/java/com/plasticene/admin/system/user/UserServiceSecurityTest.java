@@ -1,6 +1,7 @@
 package com.plasticene.admin.system.user;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.plasticene.admin.system.dept.service.DeptService;
 import com.plasticene.admin.system.role.service.RoleService;
@@ -41,6 +42,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -168,6 +170,70 @@ class UserServiceSecurityTest {
         verify(userDAO).selectCount(query.capture());
         assertTrue(query.getValue().getSqlSegment().contains("id <>"));
         verify(userDAO).update(any(User.class), any(Wrapper.class));
+    }
+
+    @Test
+    void createsAndReturnsDirectLeader() {
+        logInAsSuperAdmin();
+        User leader = user(11L, 3L, 0);
+        leader.setStatus(1);
+        when(userDAO.selectById(11L)).thenReturn(leader);
+        UserCreateParam param = new UserCreateParam();
+        param.setUsername("tester01");
+        param.setLeader(11L);
+
+        service.create(param);
+        ArgumentCaptor<User> inserted = ArgumentCaptor.forClass(User.class);
+        verify(userDAO).insert(inserted.capture());
+        assertEquals(11L, inserted.getValue().getLeader());
+        when(userDAO.selectById(10L)).thenReturn(inserted.getValue());
+        assertEquals(11L, service.detail(10L).getLeader());
+    }
+
+    @Test
+    void userPageReturnsDirectLeaderNameFromCurrentOrganization() throws Exception {
+        User employee = user(10L, 3L, 0);
+        employee.setLeader(11L);
+        when(userDAO.selectPage(any(UserQuery.class), any(Wrapper.class)))
+                .thenReturn(new PageResult<>(List.of(employee), 1L, 1L));
+        when(userDAO.getNicknameMap(3L, List.of(11L))).thenReturn(Map.of(11L, "直属上级"));
+
+        mvc.perform(get("/user/page")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.list[0].leader").value(11))
+                .andExpect(jsonPath("$.data.list[0].leaderName").value("直属上级"));
+    }
+
+    @Test
+    void rejectsReportingCycleAndSelfAssignment() {
+        logInAsSuperAdmin();
+        User employee = user(10L, 3L, 0);
+        employee.setStatus(1);
+        User leader = user(11L, 3L, 0);
+        leader.setStatus(1);
+        leader.setLeader(10L);
+        when(userDAO.selectById(10L)).thenReturn(employee);
+        when(userDAO.selectList(any(Wrapper.class))).thenReturn(List.of(employee, leader));
+        UserUpdateParam param = updateParam();
+        param.setLeader(11L);
+        assertThrows(BizException.class, () -> service.update(param));
+        param.setLeader(10L);
+        assertThrows(BizException.class, () -> service.update(param));
+        verify(userDAO, never()).update(any(User.class), any(Wrapper.class));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void explicitNullClearsDirectLeader() throws Exception {
+        logInAsSuperAdmin();
+        when(userDAO.selectById(10L)).thenReturn(user(10L, 3L, 0));
+        mvc.perform(put("/user").contentType(MediaType.APPLICATION_JSON).content("""
+                {"id":10,"username":"tester01","nickname":"测试用户","mobile":"13812345678",
+                 "email":"user@example.com","leader":null}
+                """)).andExpect(status().isOk());
+        ArgumentCaptor<LambdaUpdateWrapper<User>> update = ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
+        verify(userDAO).update(any(User.class), update.capture());
+        assertTrue(update.getValue().getSqlSet().startsWith("leader="));
+        assertTrue(update.getValue().getParamNameValuePairs().containsValue(null));
     }
 
     @Test
