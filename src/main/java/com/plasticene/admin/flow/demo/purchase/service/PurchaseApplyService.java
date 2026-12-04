@@ -14,6 +14,7 @@ import com.plasticene.boot.flow.core.api.service.FlowQueryApi;
 import jakarta.validation.Validator;
 import java.util.Map;
 import java.util.Objects;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,12 +26,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PurchaseApplyService {
     public static final String PROCESS_CODE = "purchase-approval";
+    public static final String PROCESS_CODE_PROPERTY = "${ptc.admin.purchase.approval.process-code:" + PROCESS_CODE + "}";
     public static final String CATEGORY = "purchase";
     public static final String BUSINESS_PREFIX = "purchase:";
     private final PurchaseApplyMapper mapper;
     private final FlowInstanceApi instances;
     private final FlowQueryApi queries;
     private final Validator validator;
+    @Value(PROCESS_CODE_PROPERTY)
+    private String processCode = PROCESS_CODE;
 
     public PurchaseApplyService(PurchaseApplyMapper mapper, FlowInstanceApi instances,
                                 FlowQueryApi queries, Validator validator) {
@@ -40,7 +44,7 @@ public class PurchaseApplyService {
         this.validator = validator;
     }
 
-    /** 保存采购单并按固定业务流程编码提交；同一请求标识返回原申请。 */
+    /** 保存采购单并按配置的业务流程编码提交；同一请求标识返回原申请。 */
     @Transactional(rollbackFor = Exception.class)
     public PurchaseApplyVO submit(PurchaseApplyParam param, LoginUser actor) {
         requireActor(actor);
@@ -54,14 +58,14 @@ public class PurchaseApplyService {
             return PurchaseApplyVO.from(saved);
         }
         var start = new FlowStartByCodeParam();
-        start.setProcessCode(PROCESS_CODE);
+        start.setProcessCode(processCode);
         start.setBusinessId(BUSINESS_PREFIX + saved.getId());
         start.setVarMap(Map.of("amount", saved.getAmount(), "category", saved.getCategory(),
                 "urgent", Boolean.TRUE.equals(saved.getUrgent()) ? 1 : 0));
         Long instanceId = instances.startInstanceByCode(start, actor);
         var detail = queries.getInstance(instanceId, null, actor);
         if (detail == null || detail.getInstance() == null
-                || !CATEGORY.equals(detail.getInstance().getCategory())) {
+                || !CATEGORY.equalsIgnoreCase(detail.getInstance().getCategory())) {
             throw BizException.localized("admin.purchase.invalidCategory", "采购审批模型须使用 purchase 分类，请调整模型并重新发布");
         }
         mapper.bindInstance(actor.getOrgId(), saved.getId(), instanceId);

@@ -180,6 +180,7 @@ CREATE TABLE `flow_instance` (
                                  `creator` bigint DEFAULT NULL COMMENT '创建人',
                                  `updater` bigint DEFAULT NULL COMMENT '更新人',
                                  `var_map` text COMMENT '变量参数',
+                                 `assignee_selections` JSON NULL COMMENT '各节点已确认的自选审批人',
                                  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=77 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='工作流-流程实例表';
 

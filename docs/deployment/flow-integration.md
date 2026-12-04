@@ -51,7 +51,11 @@ admin 默认开启 `ptc.flow.http.enabled`、`ptc.flow.business-fields.enabled` 
 
 ## 采购审批验收
 
-管理员创建分类编码 `purchase`，创建流程编码 `purchase-approval`，表单模式选择业务表单，配置真实审批人、发布并启用。采购变量契约由 `PurchaseFlowConfiguration` 提供：`amount` 为数字，`category` 为字符串，`urgent` 为数字 0/1。
+配置 `PTC_ADMIN_PURCHASE_APPROVAL_ORG_ID` 为本公司的实际组织 ID，配置 `PTC_ADMIN_PURCHASE_APPROVAL_MANAGER_USER_IDS` 为有效的本组织流程管理员 ID，多个 ID 用英文逗号分隔。流程编码默认 `purchase-approval`，可通过 `PTC_ADMIN_PURCHASE_APPROVAL_PROCESS_CODE` 指定。配置由 admin 启动时读取。
+
+数据库结构准备完成后，admin 自动补齐 `purchase` 分类和采购审批草稿，或沿用匹配的已有业务审批模型及发布版本。流程管理员在管理台配置真实审批人、发起范围和分支，再发布草稿。采购变量契约由 `PurchaseFlowConfiguration` 提供。`amount` 为数字，`category` 为字符串，`urgent` 为数字 0/1。
+
+启动时发现编码冲突会记录组织、编码和冲突模型，admin 照常启动。受影响的新采购提交会提示配置冲突，已有待办继续办理。保留旧模型，由采购方将编码改为未占用值，随下一次正常发布补齐新草稿。可选用 SQL 为未占用的编码预置草稿，编码、分类、表单模式和管理员须与部署要求一致。
 
 进入前端“演示 → 业务审批示例”，提交采购单，再由审批人完成待办。采购接口仍使用 `/api/flow/demo/purchase/**`，同一次提交重试保持 requestNo 不变。验证审批通过、拒绝、取消均能回写采购状态；事件异步处理允许短暂延迟。审批通过后的行政通知仍仅为事务提交后输出的模拟日志。
 

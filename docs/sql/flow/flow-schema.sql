@@ -87,6 +87,7 @@ CREATE TABLE flow_instance (
     `current_node_name` VARCHAR(1000) NULL COMMENT '当前节点名称',
     `business_id` VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NULL DEFAULT NULL COMMENT '业务申请记录ID，区分大小写；Web独立发起时为空',
     `var_map` JSON NULL COMMENT '参数变量值',
+    `assignee_selections` JSON NULL COMMENT '各节点已确认的自选审批人',
     `category` VARCHAR(64) NULL COMMENT '流程分类',
     `event_sequence` BIGINT NOT NULL DEFAULT 0 COMMENT '实例内已分配的最大事件序号。',
     `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '创建时间',

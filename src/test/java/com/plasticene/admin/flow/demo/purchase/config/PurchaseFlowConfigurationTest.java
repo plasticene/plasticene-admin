@@ -1,10 +1,14 @@
 package com.plasticene.admin.flow.demo.purchase.config;
 
-import com.plasticene.admin.flow.demo.purchase.config.PurchaseFlowConfiguration;
 import com.plasticene.admin.flow.demo.purchase.service.PurchaseApplyService;
+import com.plasticene.boot.flow.core.api.service.FlowBusinessApprovalApi;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
@@ -26,4 +30,27 @@ class PurchaseFlowConfigurationTest {
         assertEquals("urgent", fields.get(2).getField());
         assertEquals(1, fields.get(2).getType());
     }
+
+    @Test
+    void shouldUseConfiguredCodeForRegistrationVariablesAndStartupInitialization() throws Exception {
+        var configuration = new PurchaseFlowConfiguration();
+        String configuredCode = "purchase-request-approval";
+        ReflectionTestUtils.setField(configuration, "processCode", configuredCode);
+
+        assertEquals(configuredCode, configuration.purchaseBusinessApproval().code());
+        assertNull(configuration.flowBusinessVariableProvider().getSchema(3L, PurchaseApplyService.PROCESS_CODE));
+        assertNotNull(configuration.flowBusinessVariableProvider().getSchema(3L, configuredCode));
+
+        var initialized = new ArrayList<String>();
+        FlowBusinessApprovalApi approvals = (orgId, codes, managerIds) -> {
+            assertEquals(3L, orgId);
+            assertEquals(List.of(7L), managerIds);
+            initialized.addAll(codes);
+            return List.of(new FlowBusinessApprovalApi.Result(
+                    configuredCode, FlowBusinessApprovalApi.Status.CONFLICT, "模型 ID=11"));
+        };
+        configuration.purchaseApprovalInitializer(approvals, 3L, List.of(7L)).run(null);
+        assertEquals(List.of(configuredCode), initialized);
+    }
+
 }

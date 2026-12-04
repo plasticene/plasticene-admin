@@ -19,3 +19,10 @@ ptc:
   api:
     log:
       enable: true
+  admin:
+    purchase:
+      approval:
+        process-code: purchase_approval_3333
+        org-id: 3
+        manager-user-ids: 8,9,11
+

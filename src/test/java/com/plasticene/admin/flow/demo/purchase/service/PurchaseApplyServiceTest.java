@@ -65,6 +65,7 @@ class PurchaseApplyServiceTest {
         verify(instances).startInstanceByCode(captor.capture(), eq(actor()));
         assertEquals("purchase-approval", captor.getValue().getProcessCode());
         assertEquals("purchase:7", captor.getValue().getBusinessId());
+        assertNull(captor.getValue().getAssigneeSelections());
         assertEquals(new BigDecimal("125.50"), captor.getValue().getVarMap().get("amount"));
         assertEquals(1, captor.getValue().getVarMap().get("urgent"));
         assertEquals(21L, result.instanceId());
